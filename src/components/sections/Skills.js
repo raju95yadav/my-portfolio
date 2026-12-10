@@ -8,32 +8,55 @@ import { FiLayout, FiDatabase, FiTool, FiTerminal, FiCode, FiLayers } from 'reac
 
 const BentoGrid = styled.div`
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-  grid-auto-rows: minmax(280px, auto);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  grid-auto-rows: auto;
+  width: 100%;
 
-  @media (min-width: ${({ theme }) => theme.breakpoints.md}) {
-    grid-template-columns: repeat(3, 1fr);
+  @media (min-width: 768px) and (max-width: 1024px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 1025px) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.5rem;
+    grid-auto-rows: minmax(260px, auto);
   }
 `;
 
 const BentoCardWrapper = styled.div`
   position: relative;
   overflow: hidden;
+  min-width: 0;
+  width: 100%;
   border-radius: ${({ theme }) => theme.radii.xl};
   background: ${({ theme }) => theme.colors.glass};
   border: 1px solid ${({ theme }) => theme.colors.glassBorder};
   transition: all 0.3s ease;
 
-  ${({ $spanCols }) =>
-    $spanCols === 2 &&
+  ${({ $spanColsTablet }) =>
+    $spanColsTablet === 2 &&
     `
-    @media (min-width: 768px) { grid-column: span 2 / span 2; }
+    @media (min-width: 768px) and (max-width: 1024px) {
+      grid-column: span 2 / span 2;
+    }
   `}
-  ${({ $spanRows }) =>
-    $spanRows === 2 &&
+
+  ${({ $spanColsDesktop }) =>
+    $spanColsDesktop &&
     `
-    @media (min-width: 768px) { grid-row: span 2 / span 2; }
+    @media (min-width: 1025px) {
+      grid-column: span ${$spanColsDesktop} / span ${$spanColsDesktop};
+    }
+  `}
+
+  ${({ $spanRowsDesktop }) =>
+    $spanRowsDesktop === 2 &&
+    `
+    @media (min-width: 1025px) {
+      grid-row: span 2 / span 2;
+    }
   `}
 
   &:hover {
@@ -64,57 +87,88 @@ const CardContent = styled.div`
   position: relative;
   z-index: 10;
   height: 100%;
-  padding: 2rem;
+  width: 100%;
+  min-width: 0;
+  padding: 1.25rem;
   display: flex;
   flex-direction: column;
+  gap: 1.5rem;
 
-  ${({ $flexRowMd }) =>
-    $flexRowMd &&
-    `
+  @media (min-width: 640px) {
+    padding: 1.75rem;
+  }
+
+  @media (min-width: 1025px) {
+    padding: 2rem;
+  }
+
+  ${({ $flexRowFrom }) =>
+    $flexRowFrom === 'md'
+      ? `
     @media (min-width: 768px) {
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
     }
-  `}
+  `
+      : $flexRowFrom === 'lg'
+        ? `
+    @media (min-width: 1025px) {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  `
+        : ''}
+`;
+
+const CardTextColumn = styled.div`
+  flex: 1 1 0%;
+  min-width: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 `;
 
 const IconWrapper = styled.div`
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 3.25rem;
+  height: 3.25rem;
   border-radius: ${({ theme }) => theme.radii.lg};
   background: ${({ theme }) => theme.colors.gradientSubtle};
   border: 1px solid ${({ theme }) => theme.colors.border};
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
   color: ${({ theme }) => theme.colors.accent};
   transition: transform 0.5s ease;
   z-index: 20;
+  flex-shrink: 0;
 
   ${BentoCardWrapper}:hover & {
     transform: scale(1.1);
   }
 
   svg {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.4rem;
+    height: 1.4rem;
   }
 `;
 
 const CardTitle = styled.h3`
-  font-size: 1.5rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
   font-weight: bold;
   color: ${({ theme }) => theme.colors.text};
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.65rem;
   z-index: 20;
 `;
 
 const CardDesc = styled.p`
   color: ${({ theme }) => theme.colors.textMuted};
+  font-size: 0.94rem;
   line-height: 1.6;
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.5rem;
   z-index: 20;
 `;
 
@@ -124,13 +178,17 @@ const TechTags = styled.div`
   gap: 0.5rem;
   margin-top: auto;
   z-index: 20;
+  width: 100%;
+  min-width: 0;
 `;
 
 const TechTag = styled.span`
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.38rem 0.75rem;
+  padding: 0.38rem 0.72rem;
+  max-width: 100%;
+  min-width: 0;
   background: ${({ theme }) =>
     theme.name === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)'};
   color: ${({ theme }) => theme.colors.textSecondary};
@@ -142,21 +200,32 @@ const TechTag = styled.span`
 
 const FrontendGraphic = styled.div`
   display: none;
-  @media (min-width: 768px) {
+  pointer-events: none;
+  perspective: 1000px;
+  flex-shrink: 0;
+
+  @media (min-width: 640px) {
     display: block;
-    position: absolute;
-    right: -5%;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 360px;
-    height: 270px;
-    pointer-events: none;
-    perspective: 1000px;
+    width: 100%;
+    max-width: 260px;
+    height: 195px;
+    margin: 0 auto;
   }
 
-  [dir='rtl'] & {
-    right: auto;
-    left: -5%;
+  @media (min-width: 768px) {
+    width: 225px;
+    height: 185px;
+    margin: 0;
+  }
+
+  @media (min-width: 1025px) {
+    width: 245px;
+    height: 205px;
+  }
+
+  @media (min-width: 1200px) {
+    width: 280px;
+    height: 225px;
   }
 
   .perspective-container {
@@ -168,11 +237,11 @@ const FrontendGraphic = styled.div`
   }
 
   ${BentoCardWrapper}:hover .perspective-container {
-    transform: rotateX(15deg) rotateY(-20deg) scale(1.05);
+    transform: rotateX(12deg) rotateY(-16deg) scale(1.03);
   }
 
   [dir='rtl'] ${BentoCardWrapper}:hover .perspective-container {
-    transform: rotateX(15deg) rotateY(20deg) scale(1.05);
+    transform: rotateX(12deg) rotateY(16deg) scale(1.03);
   }
 `;
 
@@ -180,12 +249,15 @@ const BackendGraphic = styled.div`
   flex-grow: 1;
   position: relative;
   width: 100%;
-  margin-top: 1rem;
-  margin-bottom: 1.5rem;
-  min-height: 160px;
-  opacity: 0.45;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.5rem 0;
+  opacity: 0.6;
   transition: opacity 0.5s ease;
-  z-index: 0;
+  z-index: 10;
 
   ${BentoCardWrapper}:hover & {
     opacity: 1;
@@ -194,31 +266,41 @@ const BackendGraphic = styled.div`
 
 const UIGraphic = styled.div`
   display: none;
-  @media (min-width: 768px) {
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  flex-shrink: 0;
+
+  @media (min-width: 640px) {
     display: flex;
-    width: 34%;
-    justify-content: flex-end;
-    align-items: center;
-    position: relative;
-    height: 100%;
-    padding-left: 1.5rem;
+    padding: 0.25rem 0;
+  }
+
+  @media (min-width: 1025px) {
+    padding-left: 0.5rem;
   }
 
   [dir='rtl'] & {
-    justify-content: flex-start;
-    padding-left: 0;
-    padding-right: 1.5rem;
+    @media (min-width: 1025px) {
+      padding-left: 0;
+      padding-right: 0.5rem;
+    }
   }
 
   .circle-container {
-    width: 11.5rem;
-    height: 11.5rem;
+    width: 9.25rem;
+    height: 9.25rem;
     background: rgba(30, 41, 59, 0.3);
     border-radius: 50%;
     border: 1px solid rgba(51, 65, 85, 0.5);
     position: relative;
     animation: spin 20s linear infinite;
     transition: border-color 0.5s ease;
+
+    @media (min-width: 1025px) {
+      width: 11rem;
+      height: 11rem;
+    }
   }
 
   ${BentoCardWrapper}:hover .circle-container {
@@ -231,7 +313,7 @@ const UIGraphic = styled.div`
   }
 `;
 
-const BentoCard = ({ children, spanCols, spanRows, flexRowMd }) => {
+const BentoCard = ({ children, spanColsTablet, spanColsDesktop, spanRowsDesktop, flexRowFrom }) => {
   const cardRef = useRef(null);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
@@ -248,11 +330,12 @@ const BentoCard = ({ children, spanCols, spanRows, flexRowMd }) => {
     <BentoCardWrapper
       ref={cardRef}
       onMouseMove={handleMouseMove}
-      $spanCols={spanCols}
-      $spanRows={spanRows}
+      $spanColsTablet={spanColsTablet}
+      $spanColsDesktop={spanColsDesktop}
+      $spanRowsDesktop={spanRowsDesktop}
     >
       <Spotlight $x={mousePosition.x} $y={mousePosition.y} />
-      <CardContent $flexRowMd={flexRowMd}>{children}</CardContent>
+      <CardContent $flexRowFrom={flexRowFrom}>{children}</CardContent>
     </BentoCardWrapper>
   );
 };
@@ -271,19 +354,9 @@ export default function Skills() {
       description={t('skills.description')}
     >
       <BentoGrid>
-        {/* 1. Frontend & Real-Time (Spans 2 columns) */}
-        <BentoCard spanCols={2} flexRowMd>
-          <div
-            style={{
-              flex: '1',
-              zIndex: '20',
-              display: 'flex',
-              flexDirection: 'column',
-              height: '100%',
-              justifyContent: 'center',
-              maxWidth: '480px',
-            }}
-          >
+        {/* 1. Frontend & Real-Time (Tablet: span 2, Desktop: col-span-7) */}
+        <BentoCard spanColsTablet={2} spanColsDesktop={7} flexRowFrom="md">
+          <CardTextColumn>
             <IconWrapper>
               <FiLayout />
             </IconWrapper>
@@ -300,14 +373,14 @@ export default function Skills() {
                 );
               })}
             </TechTags>
-          </div>
+          </CardTextColumn>
 
           <FrontendGraphic>
             <div className="perspective-container">
               <div
                 style={{
                   position: 'absolute',
-                  inset: '2rem 1rem',
+                  inset: '1.5rem 0.75rem',
                   background: 'rgba(30,30,40,0.8)',
                   backdropFilter: 'blur(4px)',
                   border: '1px solid rgba(255,255,255,0.1)',
@@ -316,77 +389,78 @@ export default function Skills() {
                   display: 'flex',
                   flexDirection: 'column',
                   overflow: 'hidden',
-                  transform: 'translateZ(-50px)',
+                  transform: 'translateZ(-40px)',
                 }}
               >
                 <div
                   style={{
-                    height: '1.5rem',
+                    height: '1.4rem',
                     background: 'rgba(20,20,30,1)',
                     borderBottom: '1px solid rgba(255,255,255,0.1)',
                     display: 'flex',
                     alignItems: 'center',
-                    padding: '0 0.75rem',
-                    gap: '0.375rem',
+                    padding: '0 0.65rem',
+                    gap: '0.35rem',
                   }}
                 >
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#4b5563' }} />
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#4b5563' }} />
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#4b5563' }} />
+                  <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#4b5563' }} />
+                  <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#4b5563' }} />
+                  <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#4b5563' }} />
                 </div>
-                <div style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', opacity: 0.5 }}>
-                  <div style={{ height: '0.75rem', width: '75%', background: '#374151', borderRadius: '0.375rem' }} />
-                  <div style={{ height: '0.75rem', width: '50%', background: '#374151', borderRadius: '0.375rem' }} />
+                <div style={{ padding: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.65rem', opacity: 0.5 }}>
+                  <div style={{ height: '0.65rem', width: '75%', background: '#374151', borderRadius: '0.375rem' }} />
+                  <div style={{ height: '0.65rem', width: '50%', background: '#374151', borderRadius: '0.375rem' }} />
                 </div>
               </div>
 
               <div
                 style={{
                   position: 'absolute',
-                  inset: '0.5rem',
+                  inset: '0.35rem',
                   background: 'rgba(16,185,129,0.1)',
                   backdropFilter: 'blur(12px)',
                   border: '1px solid rgba(16,185,129,0.3)',
                   borderRadius: '1rem',
-                  boxShadow: '0 0 40px rgba(16,185,129,0.18)',
+                  boxShadow: '0 0 32px rgba(16,185,129,0.18)',
                   display: 'flex',
                   flexDirection: 'column',
                   overflow: 'hidden',
-                  transform: 'translateZ(40px)',
+                  transform: 'translateZ(30px)',
                 }}
               >
                 <div
                   style={{
-                    height: '1.5rem',
+                    height: '1.4rem',
                     background: 'rgba(15,35,30,0.65)',
                     borderBottom: '1px solid rgba(16,185,129,0.2)',
                     display: 'flex',
                     alignItems: 'center',
-                    padding: '0 0.75rem',
-                    gap: '0.375rem',
+                    padding: '0 0.65rem',
+                    gap: '0.35rem',
                   }}
                 >
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#ef4444' }} />
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#f59e0b' }} />
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }} />
+                  <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#ef4444' }} />
+                  <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#f59e0b' }} />
+                  <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10b981' }} />
                 </div>
-                <div style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <div style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                     <div
                       style={{
-                        width: '2rem',
-                        height: '2rem',
+                        width: '1.75rem',
+                        height: '1.75rem',
                         borderRadius: '50%',
                         background: 'rgba(16,185,129,0.2)',
                         border: '1px solid rgba(16,185,129,0.35)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
+                        flexShrink: 0,
                       }}
                     >
-                      <FiCode size={14} color="#34D399" />
+                      <FiCode size={13} color="#34D399" />
                     </div>
-                    <div style={{ height: '0.75rem', width: '6rem', background: 'rgba(16,185,129,0.25)', borderRadius: '0.375rem' }} />
+                    <div style={{ height: '0.65rem', width: '5rem', background: 'rgba(16,185,129,0.25)', borderRadius: '0.375rem' }} />
                   </div>
                   <div
                     style={{
@@ -395,15 +469,15 @@ export default function Skills() {
                       background: 'rgba(15,23,42,0.5)',
                       borderRadius: '0.5rem',
                       border: '1px solid rgba(16,185,129,0.12)',
-                      padding: '0.75rem',
+                      padding: '0.65rem',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: '0.5rem',
+                      gap: '0.45rem',
                     }}
                   >
-                    <div style={{ height: '0.5rem', width: '100%', background: 'rgba(16,185,129,0.25)', borderRadius: '9999px' }} />
-                    <div style={{ height: '0.5rem', width: '80%', background: 'rgba(14,165,233,0.25)', borderRadius: '9999px' }} />
-                    <div style={{ height: '0.5rem', width: '66%', background: 'rgba(99,102,241,0.25)', borderRadius: '9999px' }} />
+                    <div style={{ height: '0.45rem', width: '100%', background: 'rgba(16,185,129,0.25)', borderRadius: '9999px' }} />
+                    <div style={{ height: '0.45rem', width: '80%', background: 'rgba(14,165,233,0.25)', borderRadius: '9999px' }} />
+                    <div style={{ height: '0.45rem', width: '66%', background: 'rgba(99,102,241,0.25)', borderRadius: '9999px' }} />
                   </div>
                 </div>
               </div>
@@ -411,48 +485,38 @@ export default function Skills() {
           </FrontendGraphic>
         </BentoCard>
 
-        {/* 2. Backend, DB & Languages (Spans 1 column, 2 rows) */}
-        <BentoCard spanCols={1} spanRows={2}>
-          <IconWrapper>
-            <FiDatabase />
-          </IconWrapper>
-          <CardTitle>{t('skills.backend')}</CardTitle>
-          <CardDesc>{t('skills.backendDesc')}</CardDesc>
+        {/* 2. Backend, DB & Languages (Tablet: span 1, Desktop: col-span-5 row-span-2) */}
+        <BentoCard spanColsTablet={1} spanColsDesktop={5} spanRowsDesktop={2}>
+          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+            <IconWrapper>
+              <FiDatabase />
+            </IconWrapper>
+            <CardTitle>{t('skills.backend')}</CardTitle>
+            <CardDesc>{t('skills.backendDesc')}</CardDesc>
+          </div>
 
           <BackendGraphic>
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                gap: '0.9rem',
-              }}
-            >
-              {[1, 2, 3].map((node) => (
-                <div
-                  key={node}
-                  style={{
-                    width: '100%',
-                    maxWidth: '190px',
-                    padding: '0.7rem',
-                    borderRadius: '0.5rem',
-                    background: 'rgba(30,41,59,0.5)',
-                    border: '1px solid rgba(16,185,129,0.25)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.75rem',
-                  }}
-                >
-                  <FiTerminal size={14} color="#10b981" />
-                  <div style={{ height: '6px', width: '100%', background: '#334155', borderRadius: '9999px', overflow: 'hidden' }}>
-                    <div style={{ height: '100%', background: '#10b981', borderRadius: '9999px', width: `${(node / 3) * 100}%` }} />
-                  </div>
+            {[1, 2, 3].map((node) => (
+              <div
+                key={node}
+                style={{
+                  width: '100%',
+                  maxWidth: '210px',
+                  padding: '0.65rem 0.75rem',
+                  borderRadius: '0.5rem',
+                  background: 'rgba(30,41,59,0.5)',
+                  border: '1px solid rgba(16,185,129,0.25)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                }}
+              >
+                <FiTerminal size={14} color="#10b981" style={{ flexShrink: 0 }} />
+                <div style={{ height: '6px', width: '100%', background: '#334155', borderRadius: '9999px', overflow: 'hidden' }}>
+                  <div style={{ height: '100%', background: '#10b981', borderRadius: '9999px', width: `${(node / 3) * 100}%` }} />
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </BackendGraphic>
 
           <TechTags>
@@ -468,19 +532,9 @@ export default function Skills() {
           </TechTags>
         </BentoCard>
 
-        {/* 3. Tools & Integrations (Spans 2 columns) */}
-        <BentoCard spanCols={2} flexRowMd>
-          <div
-            style={{
-              flex: '1',
-              zIndex: '20',
-              display: 'flex',
-              flexDirection: 'column',
-              height: '100%',
-              justifyContent: 'center',
-              maxWidth: '480px',
-            }}
-          >
+        {/* 3. Tools & Integrations (Tablet: span 1, Desktop: col-span-7) */}
+        <BentoCard spanColsTablet={1} spanColsDesktop={7} flexRowFrom="lg">
+          <CardTextColumn>
             <IconWrapper>
               <FiTool />
             </IconWrapper>
@@ -497,7 +551,7 @@ export default function Skills() {
                 );
               })}
             </TechTags>
-          </div>
+          </CardTextColumn>
 
           <UIGraphic>
             <div className="circle-container">
@@ -507,8 +561,8 @@ export default function Skills() {
                   top: 0,
                   left: '50%',
                   transform: 'translate(-50%, -50%)',
-                  width: '2rem',
-                  height: '2rem',
+                  width: '1.85rem',
+                  height: '1.85rem',
                   borderRadius: '50%',
                   background: 'rgba(14,165,233,0.2)',
                   border: '1px solid rgba(14,165,233,0.5)',
@@ -519,9 +573,9 @@ export default function Skills() {
                 style={{
                   position: 'absolute',
                   bottom: '25%',
-                  right: '-0.5rem',
-                  width: '1.5rem',
-                  height: '1.5rem',
+                  right: '-0.45rem',
+                  width: '1.4rem',
+                  height: '1.4rem',
                   borderRadius: '50%',
                   background: 'rgba(99,102,241,0.2)',
                   border: '1px solid rgba(99,102,241,0.5)',
@@ -532,9 +586,9 @@ export default function Skills() {
                 style={{
                   position: 'absolute',
                   bottom: '25%',
-                  left: '-0.5rem',
-                  width: '2.5rem',
-                  height: '2.5rem',
+                  left: '-0.45rem',
+                  width: '2.2rem',
+                  height: '2.2rem',
                   borderRadius: '50%',
                   background: 'rgba(16,185,129,0.2)',
                   border: '1px solid rgba(16,185,129,0.5)',
@@ -542,7 +596,7 @@ export default function Skills() {
                 }}
               />
               <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', color: '#64748b' }}>
-                <FiLayers size={38} />
+                <FiLayers size={34} />
               </div>
             </div>
           </UIGraphic>

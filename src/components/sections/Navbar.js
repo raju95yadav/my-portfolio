@@ -36,8 +36,9 @@ const NavContainer = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
+  @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
     padding: 0 1.25rem;
   }
 `;
@@ -47,6 +48,7 @@ const LogoLink = styled.a`
   align-items: center;
   gap: 0.65rem;
   cursor: pointer;
+  flex-shrink: 0;
 
   svg {
     transition: transform 0.3s ease;
@@ -64,8 +66,9 @@ const LogoLabel = styled.span`
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: ${({ theme }) => theme.colors.text};
+  white-space: nowrap;
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
+  @media (max-width: 960px) {
     display: none;
   }
 `;
@@ -75,22 +78,31 @@ const NavLinks = styled.div`
   align-items: center;
   gap: 1.75rem;
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
+  @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
+    gap: 1rem;
+  }
+
+  @media (max-width: 767.98px) {
     position: fixed;
     top: 0;
     ${({ $isRTL }) => ($isRTL ? 'left: 0;' : 'right: 0;')}
     width: 300px;
+    max-width: 85vw;
     height: 100vh;
+    height: 100dvh;
     flex-direction: column;
     justify-content: center;
     gap: 1.75rem;
+    padding: 2rem 1.5rem;
     background: ${({ theme }) => theme.colors.surface};
     border-${({ $isRTL }) => ($isRTL ? 'right' : 'left')}: 1px solid ${({ theme }) => theme.colors.border};
+    visibility: ${({ $open }) => ($open ? 'visible' : 'hidden')};
+    pointer-events: ${({ $open }) => ($open ? 'auto' : 'none')};
     transform: translateX(${({ $open, $isRTL }) => {
       if (!$open) return $isRTL ? '-100%' : '100%';
       return '0';
     }});
-    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.4s ease;
     z-index: 1001;
   }
 `;
@@ -103,6 +115,11 @@ const NavLink = styled.a`
   transition: color 0.3s ease;
   position: relative;
   cursor: pointer;
+  white-space: nowrap;
+
+  @media (min-width: 768px) and (max-width: ${({ theme }) => theme.breakpoints.lg}) {
+    font-size: 0.84rem;
+  }
 
   &::after {
     content: '';
@@ -245,14 +262,14 @@ const MenuButton = styled.button`
   z-index: 1002;
   cursor: pointer;
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
+  @media (max-width: 767.98px) {
     display: flex;
   }
 `;
 
 const MobileOverlay = styled.div`
   display: none;
-  @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
+  @media (max-width: 767.98px) {
     display: block;
     position: fixed;
     inset: 0;
@@ -280,8 +297,30 @@ const ContactBtn = styled.a`
     box-shadow: 0 8px 25px ${({ theme }) => theme.colors.accentGlow};
   }
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
+  @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
+    padding: 0.5rem 1.05rem;
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 767.98px) {
     display: none;
+  }
+`;
+
+const MobileContactBtn = styled.a`
+  display: none;
+
+  @media (max-width: 767.98px) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.7rem 1.6rem;
+    border-radius: ${({ theme }) => theme.radii.full};
+    background: ${({ theme }) => theme.colors.gradient};
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-top: 0.5rem;
   }
 `;
 
@@ -392,6 +431,15 @@ export default function Navbar() {
               <FiFileText size={14} />
               <span>{t('nav.resume')}</span>
             </ResumeNavLink>
+            <MobileContactBtn
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                handleClick('#contact');
+              }}
+            >
+              {t('nav.letsTalk')}
+            </MobileContactBtn>
           </NavLinks>
 
           <NavActions>

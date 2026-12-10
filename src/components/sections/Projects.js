@@ -52,74 +52,86 @@ const StickyContainer = styled.div`
   height: 100vh;
   height: 100dvh;
   width: 100%;
+  max-width: 100%;
   overflow: hidden;
   direction: ltr;
   background-color: ${({ theme }) => theme.colors.bg};
+  display: flex;
+  flex-direction: column;
+  padding-top: 4.5rem;
+  padding-bottom: 1.25rem;
+
+  @media (min-width: 768px) {
+    padding-top: 5.25rem;
+    padding-bottom: 1.75rem;
+  }
+`;
+
+const HeaderBar = styled.div`
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.25rem 0.65rem;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  z-index: 30;
+  flex-shrink: 0;
+  pointer-events: none;
+
+  @media (min-width: 640px) {
+    padding: 0 2rem 0.75rem;
+  }
 `;
 
 const Header = styled.header`
-  position: absolute;
-  top: 5.5rem;
-  left: 2rem;
-  z-index: 50;
-  mix-blend-mode: difference;
-  pointer-events: none;
-
-  @media (min-width: 768px) {
-    top: 6.5rem;
-    left: 3rem;
-  }
+  min-width: 0;
 `;
 
 const HeaderTitle = styled.h2`
   font-family: var(--font-anton), 'Anton', ${({ theme }) => theme.fonts.heading};
   letter-spacing: 0.08em;
-  font-size: 1.25rem;
+  font-size: clamp(1.15rem, 3vw, 1.7rem);
   line-height: 1.15;
   text-transform: uppercase;
-  color: white;
-
-  @media (min-width: 768px) {
-    font-size: 1.65rem;
-  }
+  color: ${({ theme }) => theme.colors.text};
+  margin: 0;
 `;
 
 const ScrollHintWrapper = styled.div`
-  position: absolute;
-  top: 5.5rem;
-  right: 2rem;
-  z-index: 50;
-  mix-blend-mode: difference;
-  pointer-events: none;
+  display: none;
+  flex-shrink: 0;
 
   @media (min-width: 768px) {
-    top: 6.5rem;
-    right: 3rem;
+    display: block;
   }
 `;
 
 const ScrollHintText = styled.p`
-  color: white;
-  font-size: 0.85rem;
+  color: ${({ theme }) => theme.colors.textMuted};
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.8rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  font-weight: 400;
+  font-weight: 500;
+  margin: 0;
 `;
 
 const ProgressBarWrapper = styled.div`
-  position: absolute;
-  bottom: 1.75rem;
-  left: 2rem;
-  right: 2rem;
+  position: relative;
   height: 2px;
+  width: calc(100% - 2.5rem);
+  max-width: 1136px;
+  margin: 0.75rem auto 0;
   background-color: ${({ theme }) => theme.colors.border};
-  z-index: 50;
+  z-index: 30;
   pointer-events: none;
+  flex-shrink: 0;
 
-  @media (min-width: 768px) {
-    bottom: 2.5rem;
-    left: 3rem;
-    right: 3rem;
+  @media (min-width: 640px) {
+    width: calc(100% - 4rem);
+    margin: 1rem auto 0;
   }
 `;
 
@@ -131,8 +143,19 @@ const ProgressBar = styled.div`
   will-change: transform;
 `;
 
+const SlidesViewport = styled.div`
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+`;
+
 const ScrollContainer = styled.div`
   display: flex;
+  align-items: center;
   height: 100%;
   width: max-content;
   will-change: transform;
@@ -140,64 +163,55 @@ const ScrollContainer = styled.div`
 `;
 
 const Slide = styled.article`
-  width: 115vw;
-  @media (max-width: 768px) {
-    width: 140vw;
-  }
-  height: 100vh;
-  height: 100dvh;
+  width: 100vw;
+  height: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   position: relative;
   flex-shrink: 0;
   overflow: hidden;
+  padding: 0.25rem 1rem;
   background-color: ${({ theme }) => theme.colors.bg};
-`;
 
-const TitleParallaxOutline = styled.h3`
-  position: absolute;
-  z-index: 0;
-  font-size: 20vw;
-  font-family: var(--font-anton), 'Anton', ${({ theme }) => theme.fonts.heading};
-  text-transform: uppercase;
-  line-height: 0.88;
-  text-align: center;
-  pointer-events: none;
-  user-select: none;
-  color: transparent;
-  -webkit-text-stroke: 1px
-    ${({ theme }) =>
-      theme.name === 'dark' ? 'rgba(255, 255, 255, 0.14)' : 'rgba(0, 0, 0, 0.14)'};
-
-  @media (min-width: 768px) {
-    font-size: 13vw;
+  @media (min-width: 640px) {
+    padding: 0.5rem 2rem;
   }
 `;
 
-const TitleParallaxSolid = styled.h3`
-  position: absolute;
-  z-index: 20;
-  color: white;
-  font-size: 20vw;
+const TitleParallaxWatermark = styled.h3`
+  position: relative;
+  z-index: 1;
+  font-size: clamp(2.5rem, 10vw, 8rem);
   font-family: var(--font-anton), 'Anton', ${({ theme }) => theme.fonts.heading};
   text-transform: uppercase;
-  line-height: 0.88;
+  line-height: 0.9;
+  letter-spacing: 0.03em;
   text-align: center;
   pointer-events: none;
   user-select: none;
-  mix-blend-mode: difference;
-  opacity: 0.88;
+  max-width: 100%;
+  margin: 0 0 -1rem;
+  color: ${({ theme }) =>
+    theme.name === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(26, 26, 46, 0.06)'};
+  -webkit-text-stroke: 1px
+    ${({ theme }) =>
+      theme.name === 'dark' ? 'rgba(255, 255, 255, 0.16)' : 'rgba(26, 26, 46, 0.14)'};
 
-  @media (min-width: 768px) {
-    font-size: 13vw;
+  @media (min-width: 640px) {
+    margin-bottom: -1.65rem;
+  }
+
+  @media (min-width: 1024px) {
+    margin-bottom: -2.25rem;
   }
 `;
 
 const ProjectCardFrame = styled.div`
-  width: 84vw;
+  width: 100%;
   max-width: 780px;
-  height: 64vh;
+  max-height: calc(100% - 2rem);
   background-color: ${({ theme }) => theme.colors.surface};
   overflow: hidden;
   position: relative;
@@ -209,8 +223,11 @@ const ProjectCardFrame = styled.div`
   border: 1px solid ${({ theme }) => theme.colors.border};
 
   @media (min-width: 768px) {
-    width: 50vw;
-    height: 70vh;
+    max-width: 720px;
+  }
+
+  @media (min-width: 1025px) {
+    max-width: 820px;
   }
 `;
 
@@ -251,9 +268,14 @@ const BrowserAddressBar = styled.div`
 
 const ImageInnerContainer = styled.div`
   flex: 1;
+  min-height: 0;
   position: relative;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 `;
 
 const GradientOverlay = styled.div`
@@ -261,11 +283,11 @@ const GradientOverlay = styled.div`
   inset: 0;
   background: ${({ theme }) =>
     theme.name === 'dark'
-      ? 'linear-gradient(to top, rgba(10,10,26,0.96) 0%, rgba(10,10,26,0.72) 45%, rgba(10,10,26,0.18) 100%)'
-      : 'linear-gradient(to top, rgba(250,250,250,0.97) 0%, rgba(250,250,250,0.78) 45%, rgba(250,250,250,0.12) 100%)'};
+      ? 'linear-gradient(to top, rgba(10,10,26,0.94) 0%, rgba(10,10,26,0.68) 45%, rgba(10,10,26,0.14) 100%)'
+      : 'linear-gradient(to top, rgba(250,250,250,0.96) 0%, rgba(250,250,250,0.74) 45%, rgba(250,250,250,0.12) 100%)'};
   z-index: 10;
   transition: opacity 0.5s ease;
-  opacity: 0.92;
+  opacity: 0.9;
   pointer-events: none;
 
   ${ProjectCardFrame}:hover & {
@@ -290,35 +312,37 @@ const ProjectImageWrapper = styled.div`
 `;
 
 const ProjectInfo = styled.div`
-  position: absolute;
-  bottom: 1.25rem;
-  left: 1.25rem;
-  right: 1.25rem;
+  position: relative;
   z-index: 20;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  direction: inherit;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding: 5.5rem 1.25rem 1.25rem;
+  background: ${({ theme }) =>
+    theme.name === 'dark'
+      ? 'linear-gradient(to top, rgba(10,10,26,0.98) 0%, rgba(10,10,26,0.88) 72%, rgba(10,10,26,0) 100%)'
+      : 'linear-gradient(to top, rgba(250,250,250,0.98) 0%, rgba(250,250,250,0.9) 72%, rgba(250,250,250,0) 100%)'};
+  direction: ${({ $isRTL }) => ($isRTL ? 'rtl' : 'ltr')};
 
-  @media (min-width: 768px) {
-    bottom: 2rem;
-    left: 2rem;
-    right: 2rem;
+  @media (min-width: 640px) {
+    padding: 8rem 2rem 2rem;
+    gap: 0.7rem;
+  }
+
+  @media (min-width: 1024px) {
+    padding: 9.5rem 2rem 2rem;
   }
 `;
 
 const ProjectRole = styled.p`
   color: ${({ theme }) => theme.colors.accent};
   font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
+  font-size: clamp(0.68rem, 1.5vw, 0.8rem);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   font-weight: 700;
   margin: 0;
-
-  @media (min-width: 768px) {
-    font-size: 0.8rem;
-  }
 `;
 
 const RoleIndex = styled.span`
@@ -328,34 +352,31 @@ const RoleIndex = styled.span`
 `;
 
 const CardProjectTitle = styled.h4`
-  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  font-size: clamp(1.3rem, 2.8vw, 2rem);
   font-weight: 800;
   color: ${({ theme }) => theme.colors.text};
   margin: 0;
+  line-height: 1.15;
 `;
 
 const ProjectDescText = styled.p`
   color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: 0.85rem;
+  font-size: clamp(0.82rem, 1.4vw, 0.94rem);
   line-height: 1.55;
   max-width: 38rem;
   margin: 0;
-
-  @media (min-width: 768px) {
-    font-size: 0.92rem;
-  }
 `;
 
 const TechRow = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.5rem;
 `;
 
 const TechPill = styled.span`
   font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: 0.68rem;
-  padding: 0.22rem 0.55rem;
+  font-size: 0.7rem;
+  padding: 0.25rem 0.6rem;
   border-radius: 6px;
   background: ${({ theme }) =>
     theme.name === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(26,26,46,0.06)'};
@@ -365,16 +386,25 @@ const TechPill = styled.span`
 
 const ActionsRow = styled.div`
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 0.6rem;
-  margin-top: 0.25rem;
+  margin-top: 0.35rem;
+  width: 100%;
+
+  @media (min-width: 640px) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: auto;
+  }
 `;
 
 const PrimaryLink = styled.a`
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.55rem 1.05rem;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.25rem;
+  min-height: 42px;
   border-radius: ${({ theme }) => theme.radii.full};
   background: ${({ theme }) => theme.colors.gradient};
   color: #ffffff;
@@ -389,13 +419,19 @@ const PrimaryLink = styled.a`
     transform: translateY(-2px);
     box-shadow: 0 8px 20px ${({ theme }) => theme.colors.accentGlow};
   }
+
+  @media (min-width: 640px) {
+    padding: 0.6rem 1.15rem;
+  }
 `;
 
 const SecondaryLink = styled.a`
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.55rem 1rem;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.15rem;
+  min-height: 42px;
   border-radius: ${({ theme }) => theme.radii.full};
   background: ${({ theme }) => theme.colors.surface};
   border: 1px solid ${({ theme }) => theme.colors.border};
@@ -411,6 +447,10 @@ const SecondaryLink = styled.a`
     border-color: ${({ theme }) => theme.colors.accent};
     color: ${({ theme }) => theme.colors.accent};
   }
+
+  @media (min-width: 640px) {
+    padding: 0.6rem 1.05rem;
+  }
 `;
 
 export default function Projects() {
@@ -422,11 +462,11 @@ export default function Projects() {
   const progressBarRef = useRef(null);
   const cursorRef = useRef(null);
 
-  const [sectionHeight, setSectionHeight] = useState('340vh');
+  const [sectionHeight, setSectionHeight] = useState('300vh');
 
   useEffect(() => {
     const updateHeight = () => {
-      const totalHeight = projects.length * window.innerWidth + window.innerHeight * 0.85;
+      const totalHeight = (projects.length - 1) * window.innerWidth + window.innerHeight * 1.15;
       setSectionHeight(`${totalHeight}px`);
     };
 
@@ -442,12 +482,6 @@ export default function Projects() {
     let ctx;
     const timer = setTimeout(() => {
       ctx = gsap.context(() => {
-        const winWidth = window.innerWidth;
-        const isMobile = winWidth <= 768;
-        const slideWidth = isMobile ? winWidth * 1.4 : winWidth * 1.15;
-        const totalScrollDistance = (projects.length - 1) * slideWidth;
-        const targetX = -totalScrollDistance;
-
         gsap.set(containerRef.current, { x: 0 });
         if (progressBarRef.current) {
           gsap.set(progressBarRef.current, { scaleX: 0, transformOrigin: 'left' });
@@ -469,7 +503,7 @@ export default function Projects() {
         tl.to(
           containerRef.current,
           {
-            x: targetX,
+            x: () => -(projects.length - 1) * window.innerWidth,
             ease: 'none',
             duration: 0.95,
           },
@@ -509,7 +543,7 @@ export default function Projects() {
             tl.to(
               title,
               {
-                x: '-5%',
+                x: '-4%',
                 ease: 'none',
                 duration: 0.95,
               },
@@ -583,143 +617,133 @@ export default function Projects() {
       <div ref={cursorRef} className="custom-projects-cursor" />
 
       <StickyContainer>
-        <Header>
-          <HeaderTitle>
-            {t('projects.label')}
-            <br />
-            {t('projects.title')}
-          </HeaderTitle>
-        </Header>
+        <HeaderBar>
+          <Header>
+            <HeaderTitle>
+              {t('projects.label')}
+              <br />
+              {t('projects.title')}
+            </HeaderTitle>
+          </Header>
 
-        <ScrollHintWrapper>
-          <ScrollHintText>{t('projects.scrollHint')}</ScrollHintText>
-        </ScrollHintWrapper>
+          <ScrollHintWrapper>
+            <ScrollHintText>{t('projects.scrollHint')}</ScrollHintText>
+          </ScrollHintWrapper>
+        </HeaderBar>
+
+        <SlidesViewport>
+          <ScrollContainer ref={containerRef}>
+            {projects.map((project, index) => {
+              const translated = Array.isArray(translatedItems) ? translatedItems[index] : null;
+              const title = translated?.title || project.title;
+              const description = translated?.description || project.description;
+              const role = project.category || project.subtitle;
+              const primaryLink = translated?.link || project.link;
+
+              return (
+                <Slide key={project.id} className="slide" data-index={index}>
+                  <TitleParallaxWatermark className="title-parallax" aria-hidden="true">
+                    {title}
+                  </TitleParallaxWatermark>
+
+                  <ProjectCardFrame
+                    onMouseEnter={handleMouseEnterImage}
+                    onMouseLeave={handleMouseLeaveImage}
+                  >
+                    <BrowserBar>
+                      <Dot $color="#ff5f56" />
+                      <Dot $color="#ffbd2e" />
+                      <Dot $color="#27c93f" />
+                      <BrowserAddressBar>
+                        {project.internalAnchor ? 'nitjsr.ac.in // cse-internship-2026' : primaryLink}
+                      </BrowserAddressBar>
+                    </BrowserBar>
+                    <ImageInnerContainer>
+                      <GradientOverlay />
+                      <ProjectImageWrapper className="parallax-bg">
+                        <Image
+                          src={translated?.image || project.image}
+                          alt={`${title} project preview`}
+                          fill
+                          sizes="(max-width: 768px) 92vw, 820px"
+                          style={{ objectFit: 'cover', objectPosition: 'top center' }}
+                          priority={index === 0}
+                          unoptimized={true}
+                        />
+                      </ProjectImageWrapper>
+                      <ProjectInfo $isRTL={isRTL}>
+                        <ProjectRole>
+                          <RoleIndex>{project.index}</RoleIndex> {role}
+                        </ProjectRole>
+                        <CardProjectTitle>{title}</CardProjectTitle>
+                        <ProjectDescText>{description}</ProjectDescText>
+
+                        <TechRow>
+                          {project.tech.map((techName) => (
+                            <TechPill key={techName}>{techName}</TechPill>
+                          ))}
+                        </TechRow>
+
+                        <ActionsRow>
+                          {project.internalAnchor ? (
+                            <PrimaryLink
+                              href={project.internalAnchor}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                document
+                                  .querySelector(project.internalAnchor)
+                                  ?.scrollIntoView({ behavior: 'smooth' });
+                              }}
+                            >
+                              <FiShield size={14} />
+                              {t('projects.viewDetails')}
+                            </PrimaryLink>
+                          ) : (
+                            <PrimaryLink
+                              href={primaryLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <FiExternalLink size={14} />
+                              {t('projects.viewProject')}
+                              <FiArrowUpRight size={14} />
+                            </PrimaryLink>
+                          )}
+
+                          {project.adminLink && (
+                            <SecondaryLink
+                              href={project.adminLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {t('projects.viewAdmin')}
+                              <FiArrowUpRight size={13} />
+                            </SecondaryLink>
+                          )}
+
+                          {project.github && (
+                            <SecondaryLink
+                              href={project.github}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <FiGithub size={14} />
+                              {t('projects.viewGithub')}
+                            </SecondaryLink>
+                          )}
+                        </ActionsRow>
+                      </ProjectInfo>
+                    </ImageInnerContainer>
+                  </ProjectCardFrame>
+                </Slide>
+              );
+            })}
+          </ScrollContainer>
+        </SlidesViewport>
 
         <ProgressBarWrapper>
           <ProgressBar ref={progressBarRef} />
         </ProgressBarWrapper>
-
-        <ScrollContainer ref={containerRef}>
-          {projects.map((project, index) => {
-            const translated = Array.isArray(translatedItems) ? translatedItems[index] : null;
-            const title = translated?.title || project.title;
-            const description = translated?.description || project.description;
-            const role = project.category || project.subtitle;
-            const primaryLink = translated?.link || project.link;
-
-            return (
-              <Slide key={project.id} className="slide" data-index={index}>
-                <TitleParallaxOutline className="title-parallax">
-                  {title.split(' ').map((word, i, arr) => (
-                    <span key={i}>
-                      {word}
-                      {i !== arr.length - 1 && <br />}
-                    </span>
-                  ))}
-                </TitleParallaxOutline>
-
-                <ProjectCardFrame
-                  onMouseEnter={handleMouseEnterImage}
-                  onMouseLeave={handleMouseLeaveImage}
-                >
-                  <BrowserBar>
-                    <Dot $color="#ff5f56" />
-                    <Dot $color="#ffbd2e" />
-                    <Dot $color="#27c93f" />
-                    <BrowserAddressBar>
-                      {project.internalAnchor ? 'nitjsr.ac.in // cse-internship-2026' : primaryLink}
-                    </BrowserAddressBar>
-                  </BrowserBar>
-                  <ImageInnerContainer>
-                    <GradientOverlay />
-                    <ProjectImageWrapper className="parallax-bg">
-                      <Image
-                        src={translated?.image || project.image}
-                        alt={`${title} project preview`}
-                        fill
-                        sizes="(max-width: 768px) 84vw, 50vw"
-                        style={{ objectFit: 'cover', objectPosition: 'top center' }}
-                        priority={index === 0}
-                        unoptimized={true}
-                      />
-                    </ProjectImageWrapper>
-                    <ProjectInfo>
-                      <ProjectRole>
-                        <RoleIndex>{project.index}</RoleIndex> {role}
-                      </ProjectRole>
-                      <CardProjectTitle>{title}</CardProjectTitle>
-                      <ProjectDescText>{description}</ProjectDescText>
-
-                      <TechRow>
-                        {project.tech.map((techName) => (
-                          <TechPill key={techName}>{techName}</TechPill>
-                        ))}
-                      </TechRow>
-
-                      <ActionsRow>
-                        {project.internalAnchor ? (
-                          <PrimaryLink
-                            href={project.internalAnchor}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              document
-                                .querySelector(project.internalAnchor)
-                                ?.scrollIntoView({ behavior: 'smooth' });
-                            }}
-                          >
-                            <FiShield size={14} />
-                            {t('projects.viewDetails')}
-                          </PrimaryLink>
-                        ) : (
-                          <PrimaryLink
-                            href={primaryLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <FiExternalLink size={14} />
-                            {t('projects.viewProject')}
-                            <FiArrowUpRight size={14} />
-                          </PrimaryLink>
-                        )}
-
-                        {project.adminLink && (
-                          <SecondaryLink
-                            href={project.adminLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {t('projects.viewAdmin')}
-                            <FiArrowUpRight size={13} />
-                          </SecondaryLink>
-                        )}
-
-                        {project.github && (
-                          <SecondaryLink
-                            href={project.github}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <FiGithub size={14} />
-                            {t('projects.viewGithub')}
-                          </SecondaryLink>
-                        )}
-                      </ActionsRow>
-                    </ProjectInfo>
-                  </ImageInnerContainer>
-                </ProjectCardFrame>
-
-                <TitleParallaxSolid className="title-parallax">
-                  {title.split(' ').map((word, i, arr) => (
-                    <span key={i}>
-                      {word}
-                      {i !== arr.length - 1 && <br />}
-                    </span>
-                  ))}
-                </TitleParallaxSolid>
-              </Slide>
-            );
-          })}
-        </ScrollContainer>
       </StickyContainer>
     </ProjectsSection>
   );

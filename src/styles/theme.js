@@ -31,9 +31,10 @@ export const lightTheme = {
         particle: '#10B981',
     },
     fonts: {
-        heading: "'Space Grotesk', sans-serif",
-        body: "'Inter', sans-serif",
-        mono: "'JetBrains Mono', monospace",
+        heading: "var(--font-space-grotesk), 'Space Grotesk', sans-serif",
+        body: "var(--font-inter), 'Inter', sans-serif",
+        mono: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace",
+        display: "var(--font-anton), 'Anton', sans-serif",
     },
     fontSizes: {
         xs: '0.75rem',

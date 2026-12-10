@@ -4,7 +4,8 @@ import styled, { keyframes } from 'styled-components';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { localeList } from '@/i18n';
-import { FiSun, FiMoon, FiMenu, FiX, FiGlobe, FiChevronDown } from 'react-icons/fi';
+import { profile } from '@/data/profile';
+import { FiSun, FiMoon, FiMenu, FiX, FiChevronDown, FiFileText } from 'react-icons/fi';
 import LogoIcon from '@/components/Logo';
 
 const scrollDown = keyframes`
@@ -35,26 +36,44 @@ const NavContainer = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
+    padding: 0 1.25rem;
+  }
 `;
 
 const LogoLink = styled.a`
   display: flex;
   align-items: center;
+  gap: 0.65rem;
   cursor: pointer;
-  
+
   svg {
     transition: transform 0.3s ease;
   }
-  
+
   &:hover svg {
     transform: scale(1.05);
+  }
+`;
+
+const LogoLabel = styled.span`
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: ${({ theme }) => theme.colors.text};
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
+    display: none;
   }
 `;
 
 const NavLinks = styled.div`
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.75rem;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
     position: fixed;
@@ -64,13 +83,13 @@ const NavLinks = styled.div`
     height: 100vh;
     flex-direction: column;
     justify-content: center;
-    gap: 2rem;
+    gap: 1.75rem;
     background: ${({ theme }) => theme.colors.surface};
     border-${({ $isRTL }) => ($isRTL ? 'right' : 'left')}: 1px solid ${({ theme }) => theme.colors.border};
     transform: translateX(${({ $open, $isRTL }) => {
-    if (!$open) return $isRTL ? '-100%' : '100%';
-    return '0';
-  }});
+      if (!$open) return $isRTL ? '-100%' : '100%';
+      return '0';
+    }});
     transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     z-index: 1001;
   }
@@ -98,7 +117,29 @@ const NavLink = styled.a`
 
   &:hover {
     color: ${({ theme }) => theme.colors.accent};
-    &::after { width: 100%; }
+    &::after {
+      width: 100%;
+    }
+  }
+`;
+
+const ResumeNavLink = styled.a`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: ${({ theme }) => theme.colors.accent};
+  padding: 0.35rem 0.75rem;
+  border-radius: ${({ theme }) => theme.radii.full};
+  border: 1px solid ${({ theme }) => theme.colors.accent}44;
+  background: ${({ theme }) => theme.colors.accent}12;
+  transition: all 0.25s ease;
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.accent};
+    background: ${({ theme }) => theme.colors.accent}22;
+    transform: translateY(-1px);
   }
 `;
 
@@ -257,14 +298,14 @@ export default function Navbar() {
     { label: t('nav.about'), href: '#about' },
     { label: t('nav.skills'), href: '#skills' },
     { label: t('nav.projects'), href: '#projects' },
-    { label: t('nav.testimonials'), href: '#testimonials' },
+    { label: t('nav.experience'), href: '#experience' },
     { label: t('nav.contact'), href: '#contact' },
   ];
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
-      const sections = ['about', 'skills', 'projects', 'testimonials', 'contact'];
+      const sections = ['about', 'skills', 'projects', 'experience', 'contact'];
       for (let i = sections.length - 1; i >= 0; i--) {
         const el = document.getElementById(sections[i]);
         if (el && window.scrollY >= el.offsetTop - 200) {
@@ -273,7 +314,7 @@ export default function Navbar() {
         }
       }
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -283,9 +324,26 @@ export default function Navbar() {
         setLangOpen(false);
       }
     };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setLangOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
 
   const handleClick = (href) => {
     setMenuOpen(false);
@@ -293,55 +351,106 @@ export default function Navbar() {
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const currentLocale = localeList.find(l => l.code === locale);
+  const currentLocale = localeList.find((l) => l.code === locale);
 
   return (
     <>
       <Nav $scrolled={scrolled}>
         <NavContainer>
-          <LogoLink href="#" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <LogoIcon width="64px" />
+          <LogoLink
+            href="#hero"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            aria-label="Raju Kumar - Return to top"
+          >
+            <LogoIcon width="52px" />
+            <LogoLabel>{profile.fullName}</LogoLabel>
           </LogoLink>
 
-          <NavLinks $open={menuOpen} $isRTL={isRTL}>
-            {links.map(link => (
+          <NavLinks $open={menuOpen} $isRTL={isRTL} aria-label="Primary Navigation">
+            {links.map((link) => (
               <NavLink
                 key={link.href}
+                href={link.href}
                 $active={active === link.href.slice(1)}
-                onClick={() => handleClick(link.href)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleClick(link.href);
+                }}
               >
                 {link.label}
               </NavLink>
             ))}
+            <ResumeNavLink
+              href={profile.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+            >
+              <FiFileText size={14} />
+              <span>{t('nav.resume')}</span>
+            </ResumeNavLink>
           </NavLinks>
 
           <NavActions>
             <LangDropdown ref={langRef}>
-              <LangBtn onClick={() => setLangOpen(!langOpen)}>
-                <img src={currentLocale?.flag} alt={currentLocale?.name} style={{ width: '20px', height: '14px', borderRadius: '2px', objectFit: 'cover' }} /> <FiChevronDown />
+              <LangBtn
+                type="button"
+                onClick={() => setLangOpen(!langOpen)}
+                aria-label="Select language"
+                aria-expanded={langOpen}
+              >
+                <img
+                  src={currentLocale?.flag}
+                  alt={currentLocale?.name}
+                  style={{ width: '20px', height: '14px', borderRadius: '2px', objectFit: 'cover' }}
+                />
+                <FiChevronDown />
               </LangBtn>
               <LangMenu $open={langOpen} $isRTL={isRTL}>
-                {localeList.map(l => (
+                {localeList.map((l) => (
                   <LangMenuItem
                     key={l.code}
+                    type="button"
                     $active={locale === l.code}
-                    onClick={() => { setLocale(l.code); setLangOpen(false); }}
+                    onClick={() => {
+                      setLocale(l.code);
+                      setLangOpen(false);
+                    }}
                   >
-                    <img src={l.flag} alt={l.name} style={{ width: '20px', height: '14px', borderRadius: '2px', objectFit: 'cover' }} /> {l.name}
+                    <img
+                      src={l.flag}
+                      alt={l.name}
+                      style={{ width: '20px', height: '14px', borderRadius: '2px', objectFit: 'cover' }}
+                    />{' '}
+                    {l.name}
                   </LangMenuItem>
                 ))}
               </LangMenu>
             </LangDropdown>
 
-            <IconBtn onClick={toggleTheme} aria-label="Toggle theme">
+            <IconBtn type="button" onClick={toggleTheme} aria-label="Toggle theme">
               {isDark ? <FiSun /> : <FiMoon />}
             </IconBtn>
 
-            <ContactBtn href="#contact" onClick={(e) => { e.preventDefault(); handleClick('#contact'); }}>
+            <ContactBtn
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                handleClick('#contact');
+              }}
+            >
               {t('nav.letsTalk')}
             </ContactBtn>
 
-            <MenuButton onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
+            <MenuButton
+              type="button"
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+            >
               {menuOpen ? <FiX /> : <FiMenu />}
             </MenuButton>
           </NavActions>

@@ -1,39 +1,23 @@
 'use client';
 import { useRef, useEffect, useState, useCallback } from 'react';
-import dynamic from 'next/dynamic';
 import styled, { keyframes } from 'styled-components';
 import { useLanguage } from '@/context/LanguageContext';
 import useIsMobile from '@/lib/useIsMobile';
-import { FiArrowDown, FiGithub, FiLinkedin, FiInstagram } from 'react-icons/fi';
+import { profile } from '@/data/profile';
+import { heroSkillBadges } from '@/data/skills';
+import {
+  FiGithub,
+  FiLinkedin,
+  FiMail,
+  FiFileText,
+  FiRotateCcw,
+} from 'react-icons/fi';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/* ══════════════════════════════════════════
-   FRAME SEQUENCE CONFIG
-   ══════════════════════════════════════════ */
-const IDLE_FRAME_COUNT = 36;
-const SCROLL_FRAME_COUNT = 96;
-const ACTION_FRAME_COUNT = 72;
-const HOVER_PROJECTS_FRAME_COUNT = 72;
-const HOVER_PROJECTS_LOOP_FRAME_COUNT = 72;
-const HOVER_CONTACT_FRAME_COUNT = 72;
-const HOVER_CONTACT_LOOP_FRAME_COUNT = 72;
-const IDLE_FPS = 10;
-const ACTION_FPS = 10;
-const HOVER_FPS = 24; // Match video frame rate for smooth playback
-const HOVER_LOOP_FPS = 10; // Slower for the idle-like loop pose
-const LOOP_PAUSE_MS = 2000;
-
-const buildFramePaths = (folder, count) =>
-  Array.from({ length: count }, (_, i) => `/avatar/${folder}/frame_${String(i + 1).padStart(3, '0')}.webp`);
-
-
-/* ══════════════════════════════════════════
-   ANIMATIONS
-   ══════════════════════════════════════════ */
-
+/* ── Animations ── */
 const pulse = keyframes`
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.6; transform: scale(0.98); }
@@ -41,11 +25,9 @@ const pulse = keyframes`
 
 const float = keyframes`
   0%, 100% { transform: translateY(0px) rotate(0deg); }
-  33% { transform: translateY(-15px) rotate(2deg); }
-  66% { transform: translateY(-8px) rotate(-1deg); }
+  33% { transform: translateY(-12px) rotate(1.5deg); }
+  66% { transform: translateY(-6px) rotate(-1deg); }
 `;
-
-
 
 const gradientShift = keyframes`
   0% { background-position: 0% 50%; }
@@ -54,8 +36,8 @@ const gradientShift = keyframes`
 `;
 
 const glow = keyframes`
-  0%, 100% { box-shadow: 0 0 20px rgba(108, 99, 255, 0.3), 0 0 60px rgba(108, 99, 255, 0.1); }
-  50% { box-shadow: 0 0 30px rgba(108, 99, 255, 0.5), 0 0 80px rgba(108, 99, 255, 0.2); }
+  0%, 100% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.25), 0 0 60px rgba(14, 165, 233, 0.12); }
+  50% { box-shadow: 0 0 32px rgba(16, 185, 129, 0.45), 0 0 80px rgba(14, 165, 233, 0.2); }
 `;
 
 const bounce = keyframes`
@@ -72,17 +54,17 @@ const morphBlob = keyframes`
 `;
 
 const slideInLeft = keyframes`
-  from { opacity: 0; transform: translateX(-60px); filter: blur(10px); }
+  from { opacity: 0; transform: translateX(-50px); filter: blur(8px); }
   to { opacity: 1; transform: translateX(0); filter: blur(0); }
 `;
 
 const slideInRight = keyframes`
-  from { opacity: 0; transform: translateX(60px); filter: blur(10px); }
+  from { opacity: 0; transform: translateX(50px); filter: blur(8px); }
   to { opacity: 1; transform: translateX(0); filter: blur(0); }
 `;
 
 const slideUp = keyframes`
-  from { opacity: 0; transform: translateY(40px); filter: blur(6px); }
+  from { opacity: 0; transform: translateY(32px); filter: blur(6px); }
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
 `;
 
@@ -91,35 +73,25 @@ const fadeIn = keyframes`
   to { opacity: 1; }
 `;
 
-const typewriter = keyframes`
-  from { width: 0; }
-  to { width: 100%; }
+const spin = keyframes`
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 `;
 
-const blink = keyframes`
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-`;
-
-/* ══════════════════════════════════════════
-   STYLED COMPONENTS
-   ══════════════════════════════════════════ */
-
+/* ── Styled Components ── */
 const HeroSection = styled.section`
   position: relative;
   min-height: 100vh;
   display: flex;
   align-items: center;
-  overflow: visible; /* Override standard section overflow to allow blobs to float into next section */
-  padding: 6rem 0 2rem;
+  overflow: visible;
+  padding: 6rem 0 3rem;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
-    padding: 5rem 0 1rem;
-    min-height: 100vh;
+    padding: 5.5rem 0 2rem;
   }
 `;
 
-/* ── Background layers ── */
 const BgLayer = styled.div`
   position: absolute;
   inset: 0;
@@ -152,16 +124,10 @@ const GradientMesh = styled.div`
   animation: ${morphBlob} ${({ $speed }) => $speed || '15s'} ease-in-out infinite;
 
   @media (max-width: 768px) {
-    animation: none; /* Disable morphBlob on mobile — saves continuous GPU transforms */
+    animation: none;
     border-radius: 50%;
-    width: ${({ $size }) => {
-      const val = parseInt($size) || 500;
-      return `${Math.floor(val * 0.5)}px`;
-    }};
-    height: ${({ $size }) => {
-      const val = parseInt($size) || 500;
-      return `${Math.floor(val * 0.5)}px`;
-    }};
+    width: ${({ $size }) => `${Math.floor((parseInt($size, 10) || 500) * 0.5)}px`};
+    height: ${({ $size }) => `${Math.floor((parseInt($size, 10) || 500) * 0.5)}px`};
   }
 `;
 
@@ -181,30 +147,30 @@ const ColorOverlay = styled.div`
   pointer-events: none;
 `;
 
-/* ── Layout ── */
 const HeroContainer = styled.div`
   position: relative;
   z-index: 10;
   max-width: 1300px;
+  width: 100%;
   margin: 0 auto;
   padding: 0 2rem;
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
-  gap: 4rem;
+  gap: 3.5rem;
   align-items: center;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
     grid-template-columns: 1fr;
     text-align: center;
-    gap: 3rem;
+    gap: 2.5rem;
   }
 
   @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
+    padding: 0 1.25rem;
     gap: 1.5rem;
   }
 `;
 
-/* ── Left: Text Content ── */
 const TextColumn = styled.div`
   @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
     order: 2;
@@ -216,7 +182,7 @@ const Greeting = styled.div`
   align-items: center;
   gap: 0.5rem;
   font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: ${({ theme }) => theme.colors.accent};
   margin-bottom: 1.25rem;
   padding: 0.4rem 1rem;
@@ -224,29 +190,28 @@ const Greeting = styled.div`
   background: ${({ theme }) => theme.colors.accentGlow};
   border: 1px solid ${({ theme }) => theme.colors.accent}33;
   opacity: 0;
-  animation: ${slideUp} 0.8s ease forwards;
-  animation-delay: 0.3s;
+  animation: ${slideUp} 0.7s ease forwards;
+  animation-delay: 0.2s;
 `;
 
 const StatusDot = styled.span`
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #4CAF50;
+  background: #10B981;
   animation: ${pulse} 2s ease-in-out infinite;
 `;
 
-/* ── Split-text name ── */
 const NameWrapper = styled.h1`
   font-family: ${({ theme }) => theme.fonts.heading};
-  font-size: clamp(3rem, 6vw, 5rem);
+  font-size: clamp(3rem, 6vw, 5.25rem);
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.02;
   letter-spacing: -2px;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
-    font-size: 2.75rem;
+    font-size: 2.85rem;
     margin-bottom: 1rem;
   }
 `;
@@ -259,50 +224,43 @@ const NameLine = styled.div`
 const NameText = styled.span`
   display: inline-block;
   opacity: 0;
-  animation: ${slideInLeft} 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  animation-delay: ${({ $delay }) => $delay || '0.5s'};
+  animation: ${slideInLeft} 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  animation-delay: ${({ $delay }) => $delay || '0.35s'};
   color: ${({ theme }) => theme.colors.text};
 `;
 
 const GradientName = styled.span`
   display: inline-block;
   opacity: 0;
-  animation: ${slideInRight} 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  animation-delay: ${({ $delay }) => $delay || '0.7s'};
   background: ${({ theme }) => theme.colors.gradient};
   background-size: 200% 200%;
   animation-name: ${slideInRight}, ${gradientShift};
-  animation-duration: 0.9s, 4s;
+  animation-duration: 0.8s, 4s;
   animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94), ease;
   animation-fill-mode: forwards, none;
-  animation-delay: ${({ $delay }) => $delay || '0.7s'}, 0s;
+  animation-delay: ${({ $delay }) => $delay || '0.5s'}, 0s;
   animation-iteration-count: 1, infinite;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 `;
 
-/* ── Role typewriter ── */
 const RoleWrapper = styled.div`
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.1rem;
   opacity: 0;
   animation: ${fadeIn} 0.5s ease forwards;
-  animation-delay: 1s;
+  animation-delay: 0.7s;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
     justify-content: center;
   }
-
-  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
-    margin-bottom: 0.75rem;
-  }
 `;
 
 const RoleLine = styled.div`
-  width: 40px;
+  width: 36px;
   height: 2px;
   background: ${({ theme }) => theme.colors.accent};
 `;
@@ -313,29 +271,22 @@ const RoleText = styled.span`
   color: ${({ theme }) => theme.colors.accent};
   letter-spacing: 2px;
   text-transform: uppercase;
-  font-weight: 500;
+  font-weight: 600;
 `;
 
-/* ── Subtitle ── */
 const Subtitle = styled.p`
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
   color: ${({ theme }) => theme.colors.textSecondary};
-  max-width: 520px;
-  line-height: 1.8;
-  margin-bottom: 2rem;
+  max-width: 540px;
+  line-height: 1.75;
+  margin-bottom: 1.75rem;
   opacity: 0;
-  animation: ${slideUp} 0.8s ease forwards;
-  animation-delay: 1.1s;
+  animation: ${slideUp} 0.7s ease forwards;
+  animation-delay: 0.85s;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
     margin-left: auto;
     margin-right: auto;
-  }
-
-  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
-    font-size: 0.95rem;
-    margin-bottom: 1.25rem;
-    line-height: 1.6;
   }
 
   strong {
@@ -344,14 +295,13 @@ const Subtitle = styled.p`
   }
 `;
 
-/* ── CTAs ── */
 const HeroActions = styled.div`
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.85rem;
   opacity: 0;
-  animation: ${slideUp} 0.8s ease forwards;
-  animation-delay: 1.3s;
+  animation: ${slideUp} 0.7s ease forwards;
+  animation-delay: 1s;
   flex-wrap: wrap;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
@@ -363,30 +313,18 @@ const PrimaryBtn = styled.a`
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.9rem 2.25rem;
+  padding: 0.85rem 2rem;
   border-radius: ${({ theme }) => theme.radii.full};
   background: ${({ theme }) => theme.colors.gradient};
   color: #fff;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   cursor: pointer;
-  transition: all 0.4s ease;
-  position: relative;
-  overflow: hidden;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
-    transform: translateX(-100%);
-    transition: transform 0.6s ease;
-  }
+  transition: all 0.35s ease;
 
   &:hover {
     transform: translateY(-3px);
     box-shadow: 0 12px 35px ${({ theme }) => theme.colors.accentGlow};
-    &::before { transform: translateX(100%); }
   }
 `;
 
@@ -394,14 +332,14 @@ const SecondaryBtn = styled.a`
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.9rem 2.25rem;
+  padding: 0.85rem 1.75rem;
   border-radius: ${({ theme }) => theme.radii.full};
   border: 1.5px solid ${({ theme }) => theme.colors.border};
   color: ${({ theme }) => theme.colors.text};
   font-weight: 500;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   cursor: pointer;
-  transition: all 0.4s ease;
+  transition: all 0.35s ease;
   background: ${({ theme }) => theme.colors.glass};
   backdrop-filter: blur(10px);
 
@@ -413,15 +351,14 @@ const SecondaryBtn = styled.a`
   }
 `;
 
-/* ── Socials ── */
 const SocialLinks = styled.div`
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-top: 2rem;
+  margin-top: 1.75rem;
   opacity: 0;
-  animation: ${slideUp} 0.8s ease forwards;
-  animation-delay: 1.5s;
+  animation: ${slideUp} 0.7s ease forwards;
+  animation-delay: 1.15s;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
     justify-content: center;
@@ -451,10 +388,11 @@ const SocialIcon = styled.a`
   }
 `;
 
-/* ── Right: 3D Avatar Column ── */
+/* ── Right: Interactive Portrait Column ── */
 const AvatarColumn = styled.div`
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
 
@@ -465,52 +403,182 @@ const AvatarColumn = styled.div`
 
 const AvatarWrapper = styled.div`
   position: relative;
-  width: 420px;
-  height: 520px;
+  width: 360px;
+  height: 450px;
   animation: ${float} 6s ease-in-out infinite;
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
     width: 300px;
-    height: 370px;
+    height: 375px;
   }
 
   @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
-    width: 200px;
-    height: 250px;
-    animation: none; /* Disable float animation on mobile for GPU savings */
+    width: 240px;
+    height: 300px;
+    animation: none;
   }
 `;
 
 const AvatarGlow = styled.div`
   position: absolute;
-  inset: -20px;
-  border-radius: 50%;
+  inset: -18px;
+  border-radius: 28px;
   background: ${({ theme }) => theme.colors.gradient};
-  opacity: 0.15;
-  filter: blur(40px);
-  animation: ${glow} 3s ease-in-out infinite;
+  opacity: 0.22;
+  filter: blur(36px);
+  animation: ${glow} 3.5s ease-in-out infinite;
 
   @media (max-width: 768px) {
-    animation: none; /* Disable glow box-shadow animation on mobile */
-    filter: blur(25px); /* Lighter blur */
-    opacity: 0.1;
+    animation: none;
+    filter: blur(22px);
+    opacity: 0.14;
   }
 `;
 
-const AvatarFrame = styled.canvas`
+const OrbitRing = styled.div`
+  position: absolute;
+  inset: -34px;
+  border: 1px dashed ${({ theme }) => theme.colors.border};
+  border-radius: 50%;
+  animation: ${spin} 24s linear infinite;
+  z-index: 1;
+  opacity: 0.55;
+  pointer-events: none;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+`;
+
+const OrbitDot = styled.div`
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: ${({ $color }) => $color};
+  top: ${({ $top }) => $top};
+  inset-inline-start: ${({ $left }) => $left};
+  inset-inline-end: ${({ $right }) => $right};
+  bottom: ${({ $bottom }) => $bottom};
+  box-shadow: 0 0 14px ${({ $color }) => $color}99;
+`;
+
+const PortraitCard = styled.div`
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid ${({ theme }) => theme.colors.glassBorder};
+  background: ${({ theme }) => theme.colors.surface};
+  box-shadow: ${({ theme }) => theme.colors.shadowLg};
+  z-index: 2;
+  cursor: crosshair;
+`;
+
+const PortraitImg = styled.img`
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+`;
+
+const LiquifyCanvas = styled.canvas`
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
 `;
 
-/* ── Tech badges (orbiting & skill bars) ── */
+const UniversityBadge = styled.div`
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  padding: 0.3rem 0.65rem;
+  border-radius: ${({ theme }) => theme.radii.full};
+  background: rgba(10, 10, 26, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f0f0ff;
+`;
+
+const StampBadge = styled.div`
+  position: absolute;
+  bottom: -14px;
+  right: -14px;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: ${({ theme }) => theme.colors.surface};
+  border: 2px solid ${({ theme }) => theme.colors.accent};
+  box-shadow: 0 8px 25px ${({ theme }) => theme.colors.accentGlow};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  pointer-events: none;
+
+  svg {
+    width: 100%;
+    height: 100%;
+    animation: ${spin} 16s linear infinite;
+  }
+
+  span {
+    position: absolute;
+    font-family: ${({ theme }) => theme.fonts.mono};
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: ${({ theme }) => theme.colors.accent};
+  }
+`;
+
+const PortraitControlPill = styled.div`
+  margin-top: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: ${({ theme }) => theme.radii.full};
+  background: ${({ theme }) => theme.colors.glass};
+  backdrop-filter: blur(10px);
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  z-index: 5;
+`;
+
+const ResetBtn = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: ${({ theme }) => theme.colors.accent};
+
+  &:hover {
+    opacity: 0.8;
+  }
+`;
+
+/* ── Skill watermark & exploded skill bars ── */
 const SkillTitle = styled.h3`
   position: absolute;
   top: 50%;
@@ -520,19 +588,19 @@ const SkillTitle = styled.h3`
   text-align: center;
   color: ${({ theme }) => theme.colors.text};
   font-family: ${({ theme }) => theme.fonts.heading};
-  font-size: clamp(5rem, 16vw, 22rem); /* Make it much larger to fill width */
+  font-size: clamp(4.5rem, 15vw, 18rem);
   font-weight: 900;
-  visibility: hidden; /* Use visibility for autoAlpha */
+  visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  z-index: 0; /* Sit way behind the avatar and badges as a watermark */
-  line-height: 0.85; /* Tighter line height for such large text */
+  z-index: 0;
+  line-height: 0.88;
   will-change: opacity, transform, visibility;
-  letter-spacing: -4px; /* Tighter letter spacing for massive impact */
+  letter-spacing: -4px;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
-    font-size: clamp(4rem, 20vw, 8rem);
-    top: 45%;
+    font-size: clamp(3.5rem, 18vw, 7rem);
+    top: 42%;
   }
 `;
 
@@ -546,25 +614,24 @@ const SkillBarsContainer = styled.div`
   z-index: 5;
   display: flex;
   flex-wrap: wrap;
-  align-content: center; /* Center vertically on desktop */
-  gap: 1rem;
-  padding-top: 0; /* Remove 30vh padding to center naturally */
-  width: 40%; /* Take up right half of screen */
-  justify-content: flex-start; /* Align items to the start of the right-side box */
+  align-content: center;
+  gap: 0.9rem;
+  width: 42%;
+  justify-content: flex-start;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
     width: 90%;
     inset-inline-end: 5%;
     inset-inline-start: 5%;
-    padding-top: 15vh; /* Even closer to avatar */
+    padding-top: 16vh;
     align-content: flex-start;
-    justify-content: space-between; /* Two tight columns */
-    gap: 0.5rem; /* Smaller gap on mobile */
+    justify-content: space-between;
+    gap: 0.5rem;
   }
 `;
 
 const SkillBarWrapper = styled.div`
-  position: relative; /* Changed from absolute to flow in flex container */
+  position: relative;
   display: flex;
   align-items: center;
   border-radius: ${({ theme }) => theme.radii.full};
@@ -590,7 +657,7 @@ const SkillFill = styled.div`
   height: 100%;
   width: 0%;
   background: ${({ $color }) => $color};
-  opacity: 0.15;
+  opacity: 0.16;
   z-index: 0;
 `;
 
@@ -599,7 +666,7 @@ const BadgeContent = styled.div`
   z-index: 1;
   display: flex;
   align-items: center;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 0.95rem;
   gap: 0.4rem;
   width: 100%;
 `;
@@ -608,69 +675,32 @@ const SkillPercent = styled.span`
   margin-inline-start: auto;
   opacity: 0;
   font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: ${({ $color }) => $color};
 `;
 
-const BadgeEmoji = styled.span`font-size: 1.1rem;`;
-
-/* ── Orbit ring ── */
-const OrbitRing = styled.div`
-  position: absolute;
-  inset: -30px;
-  border: 1px dashed ${({ theme }) => theme.colors.border};
-  border-radius: 50%;
-  animation: spin 20s linear infinite;
-  z-index: 1;
-  opacity: 0.5;
-
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-
-  @media (max-width: 768px) {
-    animation: none; /* Disable spin animation on mobile */
-    display: none; /* Hide entirely on mobile */
-  }
+const BadgeEmoji = styled.span`
+  font-size: 1.05rem;
 `;
 
-const OrbitDot = styled.div`
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: ${({ $color }) => $color};
-  top: ${({ $top }) => $top};
-  inset-inline-start: ${({ $left }) => $left};
-  inset-inline-end: ${({ $right }) => $right};
-  bottom: ${({ $bottom }) => $bottom};
-  box-shadow: 0 0 15px ${({ $color }) => $color}88;
-
-  @media (max-width: 768px) {
-    box-shadow: none; /* Remove box-shadow on mobile */
-  }
-`;
-
-/* ── Orbit ring ── */
 const ScrollIndicator = styled.div`
   position: absolute;
-  bottom: 2rem;
+  bottom: 1.75rem;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
   animation: ${bounce} 2.5s ease infinite;
   cursor: pointer;
   z-index: 10;
 `;
 
 const ScrollMouse = styled.div`
-  width: 26px;
-  height: 42px;
-  border-radius: 13px;
+  width: 24px;
+  height: 40px;
+  border-radius: 12px;
   border: 2px solid ${({ theme }) => theme.colors.accent};
   position: relative;
   animation: ${glow} 3s ease-in-out infinite;
@@ -678,17 +708,13 @@ const ScrollMouse = styled.div`
   &::before {
     content: '';
     position: absolute;
-    top: 8px;
+    top: 7px;
     left: 50%;
     transform: translateX(-50%);
     width: 3px;
-    height: 8px;
+    height: 7px;
     border-radius: 2px;
     background: ${({ theme }) => theme.colors.accent};
-    animation: ${keyframes`
-      0%, 100% { opacity: 1; transform: translateX(-50%) translateY(0); }
-      50% { opacity: 0.3; transform: translateX(-50%) translateY(8px); }
-    `} 1.5s ease-in-out infinite;
   }
 `;
 
@@ -700,9 +726,26 @@ const ScrollText = styled.span`
   font-weight: 500;
 `;
 
-/* ══════════════════════════════════════════
-   COMPONENT
-   ══════════════════════════════════════════ */
+function drawCoverTop(ctx, img, w, h) {
+  const imgRatio = img.naturalWidth / img.naturalHeight;
+  const boxRatio = w / h;
+  let drawW;
+  let drawH;
+  let offsetX;
+
+  if (imgRatio > boxRatio) {
+    drawH = h;
+    drawW = h * imgRatio;
+    offsetX = (w - drawW) / 2;
+  } else {
+    drawW = w;
+    drawH = w / imgRatio;
+    offsetX = 0;
+  }
+
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(img, offsetX, 0, drawW, drawH);
+}
 
 export default function Hero() {
   const { t, isRTL } = useLanguage();
@@ -713,439 +756,412 @@ export default function Hero() {
   const heroRef = useRef(null);
   const textColumnRef = useRef(null);
   const avatarColumnRef = useRef(null);
-  const frameImgRef = useRef(null);
+  const portraitBoxRef = useRef(null);
+  const liquifyCanvasRef = useRef(null);
 
-  /* ── 12 Badges Config ── */
-  const BADGES = [
-    { name: 'React', emoji: '⚛️', color: '#61DAFB', percent: '90%' },
-    { name: 'Next.js', emoji: '▲', color: '#a0a0a0', percent: '85%' },
-    { name: 'Node.js', emoji: '🟢', color: '#68A063', percent: '80%' },
-    { name: 'Firebase', emoji: '🔥', color: '#FFCA28', percent: '85%' },
-    { name: 'PostgreSQL', emoji: '🐘', color: '#336791', percent: '75%' },
-    { name: 'MySQL', emoji: '🐬', color: '#4479A1', percent: '80%' },
-    { name: 'PHP', emoji: '🟣', color: '#777BB4', percent: '70%' },
-    { name: 'Python', emoji: '🐍', color: '#3776AB', percent: '65%' },
-    { name: 'styled-comp.', emoji: '💅', color: '#DB7093', percent: '90%' },
-    { name: 'REST API', emoji: '🔌', color: '#009688', percent: '95%' },
-    { name: 'Three.js', emoji: '📐', color: '#000000', percent: '50%' },
-    { name: 'GSAP', emoji: '✨', color: '#88CE02', percent: '80%' },
-  ];
+  const [isWarped, setIsWarped] = useState(false);
 
-  /* ── Frame sequences ── */
-  const idleFrames = useRef(buildFramePaths('idle', IDLE_FRAME_COUNT));
-  const scrollFrames = useRef(buildFramePaths('scroll', SCROLL_FRAME_COUNT));
-  const actionFrames = useRef(buildFramePaths('action', ACTION_FRAME_COUNT));
-  const hoverProjectsFrames = useRef(buildFramePaths('hover_projects', HOVER_PROJECTS_FRAME_COUNT));
-  const hoverProjectsLoopFrames = useRef(buildFramePaths('hover_projects_loop', HOVER_PROJECTS_LOOP_FRAME_COUNT));
-  const hoverContactFrames = useRef(buildFramePaths('hover_contact', HOVER_CONTACT_FRAME_COUNT));
-  const hoverContactLoopFrames = useRef(buildFramePaths('hover_contact_loop', HOVER_CONTACT_LOOP_FRAME_COUNT));
+  const simRef = useRef({
+    ready: false,
+    isWarped: false,
+    width: 0,
+    height: 0,
+    ctx: null,
+    srcData: null,
+    dstImageData: null,
+    dispX: null,
+    dispY: null,
+    rafId: null,
+    lastPointer: null,
+    decay: 0.89,
+  });
 
-  const preloadedImages = useRef({}); // src -> Image mapping
-  const lastDrawnFrameRef = useRef(null);
+  /* ── Initialize Portrait Liquify Canvas ── */
+  useEffect(() => {
+    let cancelled = false;
+    const img = new window.Image();
+    img.src = profile.avatar;
 
-  const [framesLoaded, setFramesLoaded] = useState(false);
-  const framesLoadedRef = useRef(false);
-  const [firstFrameLoaded, setFirstFrameLoaded] = useState(false);
-  const animState = useRef('idle'); // 'idle' | 'scroll' | 'action' | 'hover_projects' | 'hover_contact'
-  const loopTimerRef = useRef(null);
-  const loopIndexRef = useRef(0);
+    const initCanvas = () => {
+      if (cancelled || !img.complete || img.naturalWidth === 0) return;
+      const box = portraitBoxRef.current;
+      const canvas = liquifyCanvasRef.current;
+      if (!box || !canvas) return;
 
-  // Hover animation state
-  const hoverCancelRef = useRef(null); // increments on each new hover intent to cancel in-flight animations
-  const hoverFramesLoadedRef = useRef(false);
+      const rect = box.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width));
+      const h = Math.max(1, Math.round(rect.height));
 
-  const actionFramesLoaded = useRef(false); // Track whether action frames have been loaded
+      canvas.width = w;
+      canvas.height = h;
 
-  /* ── Lazy-load action frames (deferred until user scrolls 70%) ── */
-  const loadActionFrames = useCallback(() => {
-    if (actionFramesLoaded.current) return; // Only load once
-    actionFramesLoaded.current = true;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
 
-    // Load all frames on both mobile and desktop to ensure smooth 30fps finish
-    const frames = actionFrames.current;
+      drawCoverTop(ctx, img, w, h);
+      const srcData = ctx.getImageData(0, 0, w, h);
+      const dstImageData = ctx.createImageData(w, h);
+      dstImageData.data.set(srcData.data);
 
-    // Stagger downloading to avoid freezing the main thread
-    frames.forEach((src, idx) => {
-      setTimeout(() => {
-        if (preloadedImages.current[src]) return; // Already cached
-        const img = new Image();
-        img.src = src;
-        
-        // Use decode() to shift image parsing off the main thread (fixes mobile freezing)
-        img.decode()
-          .then(() => { preloadedImages.current[src] = img; })
-          .catch(() => { preloadedImages.current[src] = img; }); // Fallback for unsupported browsers
-      }, idx * 40); // 40ms stagger ensures smooth playback while scrolling
-    });
+      const sim = simRef.current;
+      sim.ctx = ctx;
+      sim.width = w;
+      sim.height = h;
+      sim.srcData = srcData;
+      sim.dstImageData = dstImageData;
+      sim.dispX = new Float32Array(w * h);
+      sim.dispY = new Float32Array(w * h);
+      sim.ready = true;
+      sim.isWarped = false;
+    };
+
+    if (img.complete) initCanvas();
+    else img.onload = initCanvas;
+
+    let observer;
+    if (portraitBoxRef.current && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(initCanvas);
+      observer.observe(portraitBoxRef.current);
+    }
+
+    const simState = simRef.current;
+    return () => {
+      cancelled = true;
+      if (observer) observer.disconnect();
+      if (simState.rafId) {
+        cancelAnimationFrame(simState.rafId);
+        simState.rafId = null;
+      }
+    };
   }, []);
 
-  /* ── Preload hover frames at the LOWEST priority ── */
-  // Loaded only after idle+scroll frames are ready AND the page has settled.
-  // requestIdleCallback (+ fallback setTimeout) ensures zero impact on startup perf.
-  useEffect(() => {
-    if (isMobile) return; // Hover animations are desktop-only
-    if (hoverFramesLoadedRef.current) return;
-
-    const load = () => {
-      if (hoverFramesLoadedRef.current) return;
-      hoverFramesLoadedRef.current = true;
-
-      const allHoverFrames = [
-        ...hoverProjectsFrames.current,
-        ...hoverProjectsLoopFrames.current,
-        ...hoverContactFrames.current,
-        ...hoverContactLoopFrames.current,
-      ];
-
-      allHoverFrames.forEach((src) => {
-        if (preloadedImages.current[src]) return;
-        const img = new Image();
-        img.src = src;
-        preloadedImages.current[src] = img;
-      });
-    };
-
-    // Wait for the main frames to load first, then schedule as lowest priority
-    const scheduleLoad = () => {
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(load, { timeout: 5000 });
-      } else {
-        setTimeout(load, 5000); // Fallback: wait 5 s after mount
-      }
-    };
-
-    // Only start the idle-load after core frames are done
-    if (framesLoadedRef.current) {
-      scheduleLoad();
-    } else {
-      // Poll until core frames are ready, then schedule
-      const poll = setInterval(() => {
-        if (framesLoadedRef.current) {
-          clearInterval(poll);
-          scheduleLoad();
-        }
-      }, 500);
-      return () => clearInterval(poll);
-    }
-  }, [isMobile]);
-
-  /* ── Preload critical frames (idle + scroll only) ── */
-  useEffect(() => {
-    if (isMobile === undefined) return;
-
-    // Action frames are deferred — only idle + scroll are needed at startup.
-    // This removes ~2.2MB (72 frames × ~31KB) from the critical loading path.
-    let framesToLoad = [
-      ...idleFrames.current,
-      ...scrollFrames.current,
-      // Note: actionFrames are NOT included here — they load lazily via loadActionFrames()
-    ];
-
-    let missingFrames = [];
-
-    // Phase 1 & 2: Optimize networking by loading exactly half the frames initially.
-    // drawFrame() safely skips missing images, creating a 15fps baseline.
-    // Once Phase 1 completes, missingFrames are downloaded in the background
-    // for an automatic, seamless upgrade to 30fps without stuttering!
-    const evens = framesToLoad.filter((_, i) => i % 2 === 0);
-    missingFrames = framesToLoad.filter((_, i) => i % 2 !== 0);
-    framesToLoad = evens;
-
-    let loaded = 0;
-
-    // Phase 2: Background Loader for full FPS upgrade
-    const loadMissingFrames = () => {
-      // Removing the `if (isMobile) return;` hack helps give 30fps full experience.
-      // We will prevent locking by using background `img.decode()` API.
-      const isBot = /bot|googlebot|crawler|spider|robot|crawling|lighthouse/i.test(navigator.userAgent);
-      if (isBot || missingFrames.length === 0) return;
-
-      // Wait 1.5 seconds after core boots to let the CPU and UI settle
-      setTimeout(() => {
-        // Instead of downloading all frames synchronously, stagger them
-        // and decode them off the main thread (fixes iOS/Android stuttering).
-        missingFrames.forEach((src, idx) => {
-          setTimeout(() => {
-            const img = new Image();
-            img.src = src;
-            
-            // `decode()` forces parsing into WebWorkers/background thread!
-            img.decode()
-              .then(() => { preloadedImages.current[src] = img; })
-              .catch(() => { preloadedImages.current[src] = img; }); // Fallback 
-          }, idx * 60); // Stagger by 60ms gap per image
-        });
-      }, 1500);
-    };
-
-    // Check loading progress
-    const checkLoaded = () => {
-      loaded++;
-      if (loaded >= framesToLoad.length) {
-        setFramesLoaded(true);
-        framesLoadedRef.current = true;
-        loadMissingFrames(); // Trigger Phase 2
-      }
-    };
-
-    const firstFrameSrc = idleFrames.current[0];
-    const firstImg = new Image();
-    firstImg.onload = () => {
-      setFirstFrameLoaded(true);
-      checkLoaded();
-    };
-    firstImg.onerror = () => {
-      setFirstFrameLoaded(true); // Count errors so we don't stall forever
-      checkLoaded();
-    };
-    firstImg.src = firstFrameSrc;
-    preloadedImages.current[firstFrameSrc] = firstImg;
-
-    framesToLoad.forEach((src) => {
-      if (src === firstFrameSrc) return;
-      const img = new Image();
-      img.onload = checkLoaded;
-      img.onerror = checkLoaded; // Count errors so we don't stall forever
-      img.src = src;
-      preloadedImages.current[src] = img;
-    });
-  }, [isMobile]);
-
-  /* ── Draw Frame Helper ── */
-  const drawFrame = useCallback((src) => {
-    if (lastDrawnFrameRef.current === src) return; // Prevent redundant drawing
-    const canvas = frameImgRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d', { alpha: true });
-    const img = preloadedImages.current[src];
-
-    if (img && img.complete && img.naturalWidth > 0) {
-      // Ensure canvas sizing matches image dimensions for object-fit: contain to work properly
-      if (canvas.width !== img.naturalWidth) {
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-      }
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0);
-      lastDrawnFrameRef.current = src;
-    }
-  }, []);
-
-  /* ── Loop animation helper ── */
-  const startLoop = useCallback((frames, fps) => {
-    stopLoop();
-    loopIndexRef.current = 0;
-    const frameDelay = 1000 / fps;
+  const startLiquifyLoop = useCallback(() => {
+    const sim = simRef.current;
+    if (sim.rafId || !sim.ready || !sim.ctx) return;
 
     const tick = () => {
-      loopIndexRef.current = (loopIndexRef.current + 1) % frames.length;
-      drawFrame(frames[loopIndexRef.current]);
+      const ctx = sim.ctx;
+      if (!sim.ready || !ctx) {
+        sim.rafId = null;
+        return;
+      }
 
-      // If we just wrapped to frame 0, pause before replaying
-      const delay = loopIndexRef.current === 0 ? LOOP_PAUSE_MS : frameDelay;
-      loopTimerRef.current = setTimeout(tick, delay);
+      const { width: w, height: h, srcData, dstImageData, dispX, dispY, decay } = sim;
+      const src = srcData.data;
+      const dst = dstImageData.data;
+      let maxDisp = 0;
+
+      for (let y = 0; y < h; y += 1) {
+        const rowOffset = y * w;
+        for (let x = 0; x < w; x += 1) {
+          const i = rowOffset + x;
+          const dx = (dispX[i] *= decay);
+          const dy = (dispY[i] *= decay);
+          const dstIdx = i * 4;
+
+          if (dx > -0.14 && dx < 0.14 && dy > -0.14 && dy < 0.14) {
+            dst[dstIdx] = src[dstIdx];
+            dst[dstIdx + 1] = src[dstIdx + 1];
+            dst[dstIdx + 2] = src[dstIdx + 2];
+            dst[dstIdx + 3] = 255;
+            continue;
+          }
+
+          const absDx = dx < 0 ? -dx : dx;
+          const absDy = dy < 0 ? -dy : dy;
+          if (absDx > maxDisp) maxDisp = absDx;
+          if (absDy > maxDisp) maxDisp = absDy;
+
+          let fx = x - dx;
+          let fy = y - dy;
+          if (fx < 0) fx = 0;
+          else if (fx > w - 1.001) fx = w - 1.001;
+          if (fy < 0) fy = 0;
+          else if (fy > h - 1.001) fy = h - 1.001;
+
+          const x0 = fx | 0;
+          const y0 = fy | 0;
+          const tx = fx - x0;
+          const ty = fy - y0;
+          const itx = 1 - tx;
+          const ity = 1 - ty;
+
+          const p00 = (y0 * w + x0) * 4;
+          const p10 = p00 + 4;
+          const p01 = p00 + w * 4;
+          const p11 = p01 + 4;
+
+          const w00 = itx * ity;
+          const w10 = tx * ity;
+          const w01 = itx * ty;
+          const w11 = tx * ty;
+
+          dst[dstIdx] = src[p00] * w00 + src[p10] * w10 + src[p01] * w01 + src[p11] * w11;
+          dst[dstIdx + 1] = src[p00 + 1] * w00 + src[p10 + 1] * w10 + src[p01 + 1] * w01 + src[p11 + 1] * w11;
+          dst[dstIdx + 2] = src[p00 + 2] * w00 + src[p10 + 2] * w10 + src[p01 + 2] * w01 + src[p11 + 2] * w11;
+          dst[dstIdx + 3] = 255;
+        }
+      }
+
+      ctx.putImageData(dstImageData, 0, 0);
+
+      if (maxDisp > 0.16) {
+        sim.rafId = requestAnimationFrame(tick);
+      } else {
+        dispX.fill(0);
+        dispY.fill(0);
+        ctx.putImageData(srcData, 0, 0);
+        sim.rafId = null;
+        sim.decay = 0.89;
+        sim.isWarped = false;
+        setIsWarped(false);
+      }
     };
 
-    // Draw first frame immediately
-    drawFrame(frames[0]);
-    loopTimerRef.current = setTimeout(tick, frameDelay);
-  }, [drawFrame]);
-
-  const stopLoop = useCallback(() => {
-    if (loopTimerRef.current) {
-      clearTimeout(loopTimerRef.current);
-      loopTimerRef.current = null;
-    }
+    sim.rafId = requestAnimationFrame(tick);
   }, []);
 
-  /* ── Initial render of the first frame ── */
-  useEffect(() => {
-    if (firstFrameLoaded) {
-      drawFrame(idleFrames.current[0]);
-    }
-  }, [firstFrameLoaded, drawFrame]);
+  const applySmudgeImpulse = useCallback(
+    (relX, relY) => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const sim = simRef.current;
+      if (!sim.ready) return;
 
-  /* ── Start idle or action loop IMMEDIATELY (masking local network wait) ── */
-  useEffect(() => {
-    if (isMobile === undefined) return;
-    
-    // We intentionally start looping AS SOON AS the first frame arrives.
-    // drawFrame() safely skips missing frames. This creates a video-buffering effect
-    // instead of paralyzing the avatar for 10 seconds while the local server struggles.
-    if (firstFrameLoaded) {
-      if (animState.current === 'idle') {
-        startLoop(idleFrames.current, IDLE_FPS);
-      } else if (animState.current === 'action') {
-        startLoop(actionFrames.current, ACTION_FPS);
+      const last = sim.lastPointer;
+      sim.lastPointer = { x: relX, y: relY };
+      if (!last) return;
+
+      const rawVx = relX - last.x;
+      const rawVy = relY - last.y;
+      const speed = Math.hypot(rawVx, rawVy);
+      if (speed < 0.4) return;
+
+      const scale = Math.min(speed, 38) / speed;
+      const vx = rawVx * scale * 1.45;
+      const vy = rawVy * scale * 1.45;
+
+      const radius = 85;
+      const rSq = radius * radius;
+      const { width: w, height: h, dispX, dispY } = sim;
+
+      const minX = Math.max(0, Math.floor(relX - radius));
+      const maxX = Math.min(w - 1, Math.ceil(relX + radius));
+      const minY = Math.max(0, Math.floor(relY - radius));
+      const maxY = Math.min(h - 1, Math.ceil(relY + radius));
+
+      for (let py = minY; py <= maxY; py += 1) {
+        const dy = py - relY;
+        const dySq = dy * dy;
+        const rowOffset = py * w;
+        for (let px = minX; px <= maxX; px += 1) {
+          const dx = px - relX;
+          const distSq = dx * dx + dySq;
+          if (distSq >= rSq) continue;
+
+          const falloff = 1 - Math.sqrt(distSq) / radius;
+          const weight = falloff * falloff;
+          const idx = rowOffset + px;
+
+          const nx = dispX[idx] + vx * weight;
+          const ny = dispY[idx] + vy * weight;
+          dispX[idx] = nx > 72 ? 72 : nx < -72 ? -72 : nx;
+          dispY[idx] = ny > 72 ? 72 : ny < -72 ? -72 : ny;
+        }
       }
-    }
-    return () => stopLoop();
-  }, [firstFrameLoaded, startLoop, stopLoop, isMobile]);
 
-  /* ── GSAP ScrollTrigger — pin hero & scrub avatar frames ── */
+      sim.decay = 0.89;
+      if (!sim.isWarped) {
+        sim.isWarped = true;
+        setIsWarped(true);
+      }
+      startLiquifyLoop();
+    },
+    [startLiquifyLoop]
+  );
+
+  const handlePortraitMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = e.clientX - rect.left;
+    const relY = e.clientY - rect.top;
+    if (avatarRef.current && !isMobile) {
+      const rx = ((relY - rect.height / 2) / rect.height) * -10;
+      const ry = ((relX - rect.width / 2) / rect.width) * 10;
+      avatarRef.current.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    }
+    applySmudgeImpulse(relX, relY);
+  };
+
+  const handlePortraitLeave = () => {
+    simRef.current.lastPointer = null;
+    if (avatarRef.current) {
+      avatarRef.current.style.transform = '';
+    }
+  };
+
+  const handleResetWarp = () => {
+    const sim = simRef.current;
+    sim.lastPointer = null;
+    if (!sim.ready || !sim.ctx) return;
+    sim.decay = 0.65;
+    if (!sim.rafId) {
+      sim.ctx.putImageData(sim.srcData, 0, 0);
+      sim.dispX.fill(0);
+      sim.dispY.fill(0);
+      sim.isWarped = false;
+      setIsWarped(false);
+    }
+  };
+
+  /* ── GSAP ScrollTrigger — pin hero & explode orbiting skill badges into bars ── */
   useEffect(() => {
     if (!heroRef.current || isMobile === undefined) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: heroRef.current,
           start: 'top top',
-          end: isMobile ? '+=250%' : '+=400%', // Increased from 150% to 250% to make the mobile animation feel a little longer
+          end: isMobile ? '+=200%' : '+=300%',
           pin: true,
           pinSpacing: true,
-          anticipatePin: 1, // Fixes mobile detachments at extreme scroll speeds
+          anticipatePin: 1,
           scrub: 0.5,
-          refreshPriority: 1, // Recalculate FIRST so pin-spacer height is known before downstream triggers
-          onUpdate: (self) => {
-            const progress = self.progress; // 0 → 1
-
-            // Lazy-load action frames when the user is 70% through the hero scroll.
-            // This gives the browser ~28% of the scroll distance as a download window
-            // before action frames are actually needed at 98%.
-            if (progress >= 0.70) {
-              loadActionFrames();
-            }
-
-            if (progress <= 0.02) {
-              // At the very top — idle loop
-              if (animState.current !== 'idle') {
-                animState.current = 'idle';
-                if (framesLoadedRef.current) startLoop(idleFrames.current, IDLE_FPS);
-              }
-            } else if (progress >= 0.98) {
-              // Reached the end — action loop
-              if (animState.current !== 'action') {
-                animState.current = 'action';
-                if (framesLoadedRef.current) startLoop(actionFrames.current, ACTION_FPS);
-              }
-            } else {
-              // In the middle — scroll-driven frames
-              if (animState.current !== 'scroll') {
-                animState.current = 'scroll';
-                hoverCancelRef.current = {}; // Invalidate any in-flight hover animation
-                stopLoop();
-              }
-              const frameIndex = Math.min(
-                SCROLL_FRAME_COUNT - 1,
-                Math.floor(progress * SCROLL_FRAME_COUNT)
-              );
-              drawFrame(scrollFrames.current[frameIndex]);
-            }
-          },
-        }
+          refreshPriority: 1,
+        },
       });
 
-      // Animate text column to disappear
-      tl.to(textColumnRef.current, {
-        opacity: 0,
-        x: isRTL ? 50 : -50,
-        duration: 1,
-        ease: 'power1.inOut'
-      }, 0);
-
-      // Animate avatar to move from right to left (or reverse for RTL)
-      tl.to(avatarColumnRef.current, {
-        x: () => {
-          if (isMobile) return 0; // Stay centered on mobile
-          return isRTL ? window.innerWidth * 0.35 : -window.innerWidth * 0.35;
+      tl.to(
+        textColumnRef.current,
+        {
+          opacity: 0,
+          x: isRTL ? 50 : -50,
+          duration: 1,
+          ease: 'power1.inOut',
         },
-        duration: 1,
-        ease: 'power1.inOut'
-      }, 0);
+        0
+      );
 
-      // Animate scroll indicator to fade out
-      tl.to('.scroll-indicator-hero', {
-        opacity: 0,
-        duration: 0.3
-      }, 0);
+      tl.to(
+        avatarColumnRef.current,
+        {
+          x: () => {
+            if (isMobile) return 0;
+            return isRTL ? window.innerWidth * 0.34 : -window.innerWidth * 0.34;
+          },
+          duration: 1,
+          ease: 'power1.inOut',
+        },
+        0
+      );
 
-      // Arrays for new separate elements
+      tl.to(
+        '.scroll-indicator-hero',
+        {
+          opacity: 0,
+          duration: 0.3,
+        },
+        0
+      );
+
       const orbitalBadges = gsap.utils.toArray('.orbital-badge');
       const skillBars = gsap.utils.toArray('.skill-bar-wrapper');
 
-      // Reset color overlay initially
       tl.set('.hero-color-overlay', { backgroundColor: 'transparent' }, 0);
       tl.set(skillBars, { autoAlpha: 0, width: 50, scale: 0.2 }, 0);
       tl.set('.skill-title', { autoAlpha: 0 }, 0);
 
-      // Reveal the title
-      tl.to('.skill-title', {
-        autoAlpha: 0.08,
-        duration: 2,
-        ease: 'power2.out'
-      }, 0.8);
+      tl.to(
+        '.skill-title',
+        {
+          autoAlpha: 0.07,
+          duration: 2,
+          ease: 'power2.out',
+        },
+        0.7
+      );
 
-      // Stagger badges in rapid succession
       orbitalBadges.forEach((badge, index) => {
-        const startTime = 0.5 + index * 0.15;
-        const impactTime = startTime + 0.3;
+        const startTime = 0.45 + index * 0.12;
+        const impactTime = startTime + 0.28;
 
         const angle = (Math.PI * 2 * index) / orbitalBadges.length;
-        const radius = isMobile ? 130 : 300; // Smaller radius on mobile
+        const radius = isMobile ? 120 : 280;
         const targetX = Math.cos(angle) * radius * (isRTL ? -1 : 1);
         const targetY = Math.sin(angle) * radius;
 
-        tl.to(badge, {
-          x: targetX,
-          y: targetY,
-          duration: 0.3,
-          ease: 'power2.in'
-        }, startTime);
+        tl.to(
+          badge,
+          {
+            x: targetX,
+            y: targetY,
+            duration: 0.28,
+            ease: 'power2.in',
+          },
+          startTime
+        );
 
-        tl.to(badge, {
-          scale: 3,
-          autoAlpha: 0,
-          duration: 0.15,
-          ease: 'power1.out'
-        }, impactTime);
+        tl.to(
+          badge,
+          {
+            scale: 2.6,
+            autoAlpha: 0,
+            duration: 0.14,
+            ease: 'power1.out',
+          },
+          impactTime
+        );
 
         const skillBar = skillBars[index];
-        const targetWidth = isMobile ? '48%' : 180;
+        if (skillBar) {
+          const targetWidth = isMobile ? '48%' : 190;
+          tl.to(
+            skillBar,
+            {
+              autoAlpha: 1,
+              scale: 1,
+              width: targetWidth,
+              duration: 0.35,
+              ease: 'back.out(1.4)',
+            },
+            impactTime
+          );
 
-        tl.to(skillBar, {
-          autoAlpha: 1,
-          scale: 1,
-          width: targetWidth,
-          duration: 0.4,
-          ease: 'back.out(1.5)'
-        }, impactTime);
+          tl.to(
+            skillBar.querySelector('.skill-fill'),
+            {
+              width: (i, el) => el.getAttribute('data-percent'),
+              duration: 0.35,
+              ease: 'power2.out',
+            },
+            impactTime + 0.08
+          );
 
-        tl.to(skillBar.querySelector('.skill-fill'), {
-          width: (i, el) => el.getAttribute('data-percent'),
-          duration: 0.4,
-          ease: 'power2.out'
-        }, impactTime + 0.1);
-
-        tl.to(skillBar.querySelector('.skill-percent'), {
-          opacity: 1,
-          duration: 0.2
-        }, impactTime + 0.2);
+          tl.to(
+            skillBar.querySelector('.skill-percent'),
+            {
+              opacity: 1,
+              duration: 0.2,
+            },
+            impactTime + 0.16
+          );
+        }
       });
-
     }, heroRef);
 
-    // CRITICAL: We just created a massive pin-spacer that pushes the entire page down. 
-    // We MUST tell ScrollTrigger to recalculate all trigger positions (like Projects section) 
-    // so they don't fire 400vh too early!
     const refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 150);
 
     return () => {
       clearTimeout(refreshTimer);
       ctx.revert();
     };
-  }, [startLoop, stopLoop, isRTL, isMobile, loadActionFrames]);
+  }, [isRTL, isMobile]);
 
-  /* ── Particle field (mobile: 15 dots only, no connections) ── */
+  /* ── Particle Field ── */
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || isMobile === undefined) return;
-
-    // On mobile: reduced particles, but keep animated
-    if (isMobile) {
-      canvas.style.display = 'block';
-    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = canvas.getContext('2d');
     let animId;
@@ -1157,7 +1173,6 @@ export default function Hero() {
     };
     resize();
 
-    // Use resize observer for more performant resizing without layout thrashing
     let resizeTimeout;
     const handleResize = () => {
       if (resizeTimeout) clearTimeout(resizeTimeout);
@@ -1165,22 +1180,18 @@ export default function Hero() {
     };
     window.addEventListener('resize', handleResize);
 
-    const createParticles = () => {
-      particles = [];
-      const count = isMobile ? 15 : Math.min(80, Math.floor(window.innerWidth / 15));
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          vx: (Math.random() - 0.5) * 0.4,
-          vy: (Math.random() - 0.5) * 0.4,
-          size: Math.random() * 2.5 + 0.5,
-          opacity: Math.random() * 0.4 + 0.1,
-          hue: Math.random() > 0.5 ? 245 : 280,
-        });
-      }
-    };
-    createParticles();
+    const count = isMobile ? 15 : Math.min(70, Math.floor(window.innerWidth / 18));
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        size: Math.random() * 2.5 + 0.5,
+        opacity: Math.random() * 0.4 + 0.1,
+        hue: Math.random() > 0.5 ? 160 : 200,
+      });
+    }
 
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1190,7 +1201,7 @@ export default function Hero() {
         const dx = mx - p.x;
         const dy = my - p.y;
         const distSq = dx * dx + dy * dy;
-        if (distSq < 32400) { // 180 * 180 = 32400
+        if (distSq < 32400) {
           const dist = Math.sqrt(distSq);
           const force = (180 - dist) / 180;
           p.x -= dx * force * 0.015;
@@ -1204,7 +1215,7 @@ export default function Hero() {
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${p.hue}, 70%, 65%, ${p.opacity})`;
+        ctx.fillStyle = `hsla(${p.hue}, 70%, 60%, ${p.opacity})`;
         ctx.fill();
 
         if (!isMobile) {
@@ -1214,12 +1225,12 @@ export default function Hero() {
             const dy2 = p.y - p2.y;
             const dist2Sq = dx2 * dx2 + dy2 * dy2;
 
-            if (dist2Sq < 16900) { // 130 * 130 = 16900
+            if (dist2Sq < 16900) {
               const d = Math.sqrt(dist2Sq);
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
               ctx.lineTo(p2.x, p2.y);
-              ctx.strokeStyle = `hsla(${p.hue}, 60%, 60%, ${0.12 * (1 - d / 130)})`;
+              ctx.strokeStyle = `hsla(${p.hue}, 65%, 55%, ${0.12 * (1 - d / 130)})`;
               ctx.lineWidth = 0.6;
               ctx.stroke();
             }
@@ -1229,21 +1240,20 @@ export default function Hero() {
       animId = requestAnimationFrame(animate);
     };
 
-    // Only animate when hero is in view
     const observer = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting) {
         if (!animId) animate();
-      } else {
-        if (animId) {
-          cancelAnimationFrame(animId);
-          animId = null;
-        }
+      } else if (animId) {
+        cancelAnimationFrame(animId);
+        animId = null;
       }
     });
     observer.observe(heroRef.current);
 
-    const handleMouseMove = (e) => { mouseRef.current = { x: e.clientX, y: e.clientY }; };
-    window.addEventListener('mousemove', handleMouseMove, { passive: true }); // passive listener
+    const handleMouseMove = (e) => {
+      mouseRef.current = { x: e.clientX, y: e.clientY };
+    };
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     return () => {
       if (animId) cancelAnimationFrame(animId);
@@ -1253,188 +1263,149 @@ export default function Hero() {
     };
   }, [isMobile]);
 
-  /* ── Interactive floating for avatar (desktop only) ── */
-  useEffect(() => {
-    if (isMobile === undefined || isMobile) return; // No mouse parallax on mobile
-    const handleMove = (e) => {
-      if (!avatarRef.current) return;
-      const x = (e.clientX / window.innerWidth - 0.5) * 20;
-      const y = (e.clientY / window.innerHeight - 0.5) * 20;
-      avatarRef.current.style.transform = `translate(${x}px, ${y}px)`;
-    };
-    window.addEventListener('mousemove', handleMove);
-    return () => window.removeEventListener('mousemove', handleMove);
-  }, [isMobile]);
-
-  /* ── Hover animation helpers ── */
-
-  // Play frames[startIdx..endIdx] at fps, call onDone when finished.
-  // Stops automatically if hoverCancelRef.current changes (token mismatch).
-  const playFrameRange = useCallback((frames, startIdx, endIdx, fps, token, onDone) => {
-    let idx = startIdx;
-    const step = endIdx >= startIdx ? 1 : -1;
-    const frameDelay = 1000 / fps;
-
-    const tick = () => {
-      if (hoverCancelRef.current !== token) return; // Cancelled by a newer hover event
-      drawFrame(frames[idx]);
-      if (idx === endIdx) {
-        if (onDone) onDone();
-        return;
-      }
-      idx += step;
-      loopTimerRef.current = setTimeout(tick, frameDelay);
-    };
-
-    loopTimerRef.current = setTimeout(tick, frameDelay);
-  }, [drawFrame]);
-
-  // Main hover-in handler for a button ('projects' | 'contact')
-  const handleBtnHoverIn = useCallback((btn) => {
-    // Block hover during scroll — scroll animation always takes priority
-    if (isMobile || animState.current === 'scroll' || !hoverFramesLoadedRef.current) return;
-
-    // New token invalidates any in-flight animation
-    const token = {};
-    hoverCancelRef.current = token;
-
-    stopLoop();
-
-    const transFrames = btn === 'projects' ? hoverProjectsFrames.current : hoverContactFrames.current;
-    const loopFrames  = btn === 'projects' ? hoverProjectsLoopFrames.current : hoverContactLoopFrames.current;
-
-    animState.current = btn === 'projects' ? 'hover_projects' : 'hover_contact';
-
-    // Step 1: jump to frame 0 of the hover transition
-    drawFrame(transFrames[0]);
-
-    // Step 2: play transition forward frames[0] -> frames[last]
-    playFrameRange(transFrames, 0, transFrames.length - 1, HOVER_FPS, token, () => {
-      if (hoverCancelRef.current !== token) return;
-      // Step 3: start the loop at the end pose
-      startLoop(loopFrames, HOVER_LOOP_FPS);
-    });
-  }, [isMobile, stopLoop, drawFrame, playFrameRange, startLoop]);
-
-  // Main hover-out handler
-  const handleBtnHoverOut = useCallback((btn) => {
-    if (isMobile) return;
-    if (animState.current !== 'hover_projects' && animState.current !== 'hover_contact') return;
-
-    // New token invalidates any in-flight forward animation
-    const token = {};
-    hoverCancelRef.current = token;
-
-    stopLoop();
-
-    const transFrames = btn === 'projects' ? hoverProjectsFrames.current : hoverContactFrames.current;
-
-    // Find current frame position for a smooth reverse start
-    const currentSrc = lastDrawnFrameRef.current;
-    let reverseStart = transFrames.length - 1;
-    const idx = transFrames.indexOf(currentSrc);
-    if (idx !== -1) reverseStart = idx;
-
-    animState.current = 'idle';
-
-    // Step 2: play transition in reverse back to frame 0
-    playFrameRange(transFrames, reverseStart, 0, HOVER_FPS, token, () => {
-      if (hoverCancelRef.current !== token) return;
-      // Step 3: resume idle loop
-      startLoop(idleFrames.current, IDLE_FPS);
-    });
-  }, [isMobile, stopLoop, playFrameRange, startLoop]);
-
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+
+  const titleParts = (t('skills.title') || 'Skills & Technologies').split(' ');
+  const titleFirst = titleParts.slice(0, Math.ceil(titleParts.length / 2)).join(' ');
+  const titleSecond = titleParts.slice(Math.ceil(titleParts.length / 2)).join(' ');
 
   return (
     <HeroSection id="hero" ref={heroRef}>
-      {/* ── Background ── */}
       <BgLayer>
         <GridPattern />
         <ColorOverlay className="hero-color-overlay" />
-        <GradientMesh $color="radial-gradient(circle, #10B981, #059669)" $size="600px" $top="-15%" $left="5%" $speed="18s" $blur="120px" $opacity="0.2" />
-        <GradientMesh $color="radial-gradient(circle, #0EA5E9, #38BDF8)" $size="450px" $top="60%" $right="0%" $speed="22s" $blur="100px" $opacity="0.15" />
-        <GradientMesh $color="radial-gradient(circle, #6366F1, #818CF8)" $size="350px" $bottom="-10%" $left="30%" $speed="25s" $blur="90px" $opacity="0.12" />
+        <GradientMesh
+          $color="radial-gradient(circle, #10B981, #059669)"
+          $size="600px"
+          $top="-15%"
+          $left="5%"
+          $speed="18s"
+          $blur="120px"
+          $opacity="0.2"
+        />
+        <GradientMesh
+          $color="radial-gradient(circle, #0EA5E9, #38BDF8)"
+          $size="450px"
+          $top="60%"
+          $right="0%"
+          $speed="22s"
+          $blur="100px"
+          $opacity="0.15"
+        />
+        <GradientMesh
+          $color="radial-gradient(circle, #6366F1, #818CF8)"
+          $size="350px"
+          $bottom="-10%"
+          $left="30%"
+          $speed="25s"
+          $blur="90px"
+          $opacity="0.12"
+        />
         <ParticleCanvas ref={canvasRef} />
       </BgLayer>
 
-      {/* ── Content: Split Layout ── */}
       <HeroContainer>
         <SkillTitle className="skill-title">
-          <span>{t('skills.title').substring(0, t('skills.title').lastIndexOf(' '))}</span>
+          <span>{titleFirst}</span>
           <br />
-          <span>{t('skills.title').substring(t('skills.title').lastIndexOf(' ') + 1)}</span>
+          <span>{titleSecond}</span>
         </SkillTitle>
 
         <TextColumn ref={textColumnRef}>
           <Greeting>
             <StatusDot />
-            {t('hero.greeting')}
+            {t('hero.greeting')} • {profile.availability}
           </Greeting>
 
           <NameWrapper>
             <NameLine>
-              <NameText $delay="0.5s">{t('hero.name')} </NameText>
+              <NameText $delay="0.35s">{t('hero.name')} </NameText>
             </NameLine>
             <NameLine>
-              <GradientName $delay="0.7s">{t('hero.lastName')}</GradientName>
+              <GradientName $delay="0.5s">{t('hero.lastName')}</GradientName>
             </NameLine>
           </NameWrapper>
 
           <RoleWrapper>
             <RoleLine />
-            <RoleText>Full-Stack Developer</RoleText>
+            <RoleText>{t('hero.role')}</RoleText>
           </RoleWrapper>
 
           <Subtitle>
-            {t('hero.subtitle')}{' '}
-            <strong>{t('hero.subtitleHighlight')}</strong>{' '}
+            {t('hero.subtitle')} <strong>{t('hero.subtitleHighlight')}</strong>{' '}
             {t('hero.subtitleEnd')}
           </Subtitle>
 
           <HeroActions>
             <PrimaryBtn
               href="#projects"
-              onClick={(e) => { e.preventDefault(); scrollTo('projects'); }}
-              onMouseEnter={() => handleBtnHoverIn('projects')}
-              onMouseLeave={() => handleBtnHoverOut('projects')}
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo('projects');
+              }}
             >
               {t('hero.viewWork')} →
             </PrimaryBtn>
             <SecondaryBtn
+              href={profile.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FiFileText />
+              {t('hero.downloadResume')}
+            </SecondaryBtn>
+            <SecondaryBtn
               href="#contact"
-              onClick={(e) => { e.preventDefault(); scrollTo('contact'); }}
-              onMouseEnter={() => handleBtnHoverIn('contact')}
-              onMouseLeave={() => handleBtnHoverOut('contact')}
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo('contact');
+              }}
             >
               {t('hero.getInTouch')}
             </SecondaryBtn>
           </HeroActions>
 
           <SocialLinks>
-            <SocialIcon href="https://github.com/ElMehdiBekkous" target="_blank" rel="noopener noreferrer"><FiGithub /></SocialIcon>
-            <SocialIcon href="https://www.linkedin.com/in/el-mehdi-bekkous/" target="_blank" rel="noopener noreferrer"><FiLinkedin /></SocialIcon>
-            <SocialIcon href="https://www.instagram.com/mehdibekkousse/" target="_blank" rel="noopener noreferrer"><FiInstagram /></SocialIcon>
+            <SocialIcon
+              href={profile.socials.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              title="GitHub"
+            >
+              <FiGithub />
+            </SocialIcon>
+            <SocialIcon
+              href={profile.socials.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              title="LinkedIn"
+            >
+              <FiLinkedin />
+            </SocialIcon>
+            <SocialIcon
+              href={`mailto:${profile.email}`}
+              aria-label="Email"
+              title={profile.email}
+            >
+              <FiMail />
+            </SocialIcon>
           </SocialLinks>
         </TextColumn>
 
-        {/* ── Right: 3D Avatar with Parallax ── */}
         <AvatarColumn ref={avatarColumnRef}>
           <AvatarWrapper ref={avatarRef}>
             <AvatarGlow />
             <OrbitRing>
               <OrbitDot $color="#10B981" $top="0" $left="50%" />
-              <OrbitDot $color="#E040FB" $bottom="10%" $right="0" />
-              <OrbitDot $color="#00BCD4" $bottom="10%" $left="0" />
+              <OrbitDot $color="#0EA5E9" $bottom="10%" $right="0" />
+              <OrbitDot $color="#6366F1" $bottom="10%" $left="0" />
             </OrbitRing>
 
-            {/* Orbital Badges (Inside AvatarWrapper to tightly anchor to the Avatar) */}
-            {BADGES.map((badge, index) => {
-              // Generate deterministic starting positions based on index so server/client match (fix hydration error)
+            {heroSkillBadges.map((badge, index) => {
               const pseudoRandom1 = (index * 7) % 80;
               const pseudoRandom2 = (index * 13) % 20;
-
               const top = `${pseudoRandom1 + 10}%`;
               const left = index % 2 === 0 ? `${pseudoRandom2 - 10}%` : 'auto';
               const right = index % 2 !== 0 ? `${pseudoRandom2 - 10}%` : 'auto';
@@ -1451,49 +1422,94 @@ export default function Hero() {
                     top,
                     left: !isRTL ? left : right,
                     right: !isRTL ? right : left,
-                  }}>
-                  <div style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    width: '45px', height: '45px', borderRadius: '50%',
-                    background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.1)', fontSize: '1.2rem',
-                    animation: `float ${speed} ease-in-out infinite`,
-                    animationDelay: delay
-                  }}>
+                    pointerEvents: 'none',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '44px',
+                      height: '44px',
+                      borderRadius: '50%',
+                      background: 'rgba(16, 185, 129, 0.1)',
+                      backdropFilter: 'blur(6px)',
+                      border: '1px solid rgba(255,255,255,0.16)',
+                      fontSize: '1.15rem',
+                      animation: `float ${speed} ease-in-out infinite`,
+                      animationDelay: delay,
+                    }}
+                  >
                     <BadgeEmoji>{badge.emoji}</BadgeEmoji>
                   </div>
                 </div>
               );
             })}
 
-            <AvatarFrame
-              ref={frameImgRef}
-              role="img"
-              aria-label="El Mehdi Bekkous 3D Avatar"
-            />
+            <PortraitCard
+              ref={portraitBoxRef}
+              onMouseMove={handlePortraitMove}
+              onMouseLeave={handlePortraitLeave}
+            >
+              <PortraitImg src={profile.avatar} alt="Raju Kumar Portrait" loading="eager" />
+              <LiquifyCanvas ref={liquifyCanvasRef} aria-hidden="true" />
+              <UniversityBadge>{t('hero.universityTag')}</UniversityBadge>
+            </PortraitCard>
+
+            <StampBadge aria-label="Open for Work SDE MERN Stamp">
+              <svg viewBox="0 0 100 100">
+                <defs>
+                  <path
+                    id="rkStampCircle"
+                    d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0"
+                  />
+                </defs>
+                <text
+                  fill="currentColor"
+                  fontSize="8.2"
+                  fontWeight="700"
+                  letterSpacing="1.65"
+                >
+                  <textPath href="#rkStampCircle" startOffset="0%">
+                    OPEN FOR WORK • SDE • MERN •
+                  </textPath>
+                </text>
+              </svg>
+              <span>SDE</span>
+            </StampBadge>
           </AvatarWrapper>
+
+          <PortraitControlPill>
+            <StatusDot style={{ background: isWarped ? '#34D399' : '#0EA5E9' }} />
+            <span>{t('hero.portraitHint')}</span>
+            <span>|</span>
+            <ResetBtn type="button" onClick={handleResetWarp}>
+              <FiRotateCcw size={11} />
+              <span>{t('hero.portraitReset')}</span>
+            </ResetBtn>
+          </PortraitControlPill>
         </AvatarColumn>
 
-        {/* Right side Skill Bars (appear after explosion impact) */}
         <SkillBarsContainer>
-          {BADGES.map((badge, index) => (
+          {heroSkillBadges.map((badge) => (
             <SkillBarWrapper key={`skill-${badge.name}`} className="skill-bar-wrapper">
               <SkillFill className="skill-fill" $color={badge.color} data-percent={badge.percent} />
               <BadgeContent>
                 <BadgeEmoji>{badge.emoji}</BadgeEmoji> {badge.name}
-                <SkillPercent className="skill-percent" $color={badge.color}>{badge.percent}</SkillPercent>
+                <SkillPercent className="skill-percent" $color={badge.color}>
+                  {badge.percent}
+                </SkillPercent>
               </BadgeContent>
             </SkillBarWrapper>
           ))}
         </SkillBarsContainer>
-
       </HeroContainer>
 
-      {/* ── Glowing scroll indicator ── */}
       <ScrollIndicator className="scroll-indicator-hero" onClick={() => scrollTo('about')}>
         <ScrollMouse />
         <ScrollText>{t('hero.scroll')}</ScrollText>
       </ScrollIndicator>
-    </HeroSection >
+    </HeroSection>
   );
 }

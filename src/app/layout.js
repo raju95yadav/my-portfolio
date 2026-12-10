@@ -34,7 +34,7 @@ const anton = Anton({
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
-  title: 'Raju Kumar | B.Tech CSE (GGV Bilaspur) • Full-Stack MERN Developer',
+  title: 'Raju Portfolio',
   description:
     'Raju Kumar is a B.Tech Computer Science student at Guru Ghasidas Vishwavidyalaya (GGV Bilaspur) and a Full-Stack MERN Developer building e-commerce, real-time WebRTC/AI, and blockchain access-control applications.',
   keywords: [

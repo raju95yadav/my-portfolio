@@ -29,6 +29,10 @@ const CtaArea = styled.div`
   background: ${({ theme }) =>
     `linear-gradient(180deg, transparent 0%, ${theme.colors.accent}08 60%, ${theme.colors.accent}12 100%)`};
   border-top: 1px solid ${({ theme }) => theme.colors.border};
+
+  @media (max-width: 640px) {
+    padding: 3.5rem 1.25rem 3rem;
+  }
 `;
 
 const BigBlob = styled.div`
@@ -184,11 +188,18 @@ const FooterInner = styled.div`
   display: grid;
   grid-template-columns: 1.8fr 1fr 1fr 1.4fr;
   gap: 2.5rem;
+
+  > * {
+    min-width: 0;
+  }
+
   @media (max-width: 1024px) {
     grid-template-columns: 1fr 1fr;
   }
   @media (max-width: 600px) {
     grid-template-columns: 1fr;
+    padding: 2.5rem 1.25rem 0;
+    gap: 2rem;
   }
 `;
 
@@ -382,6 +393,7 @@ const BottomBar = styled.div`
     flex-direction: column;
     gap: 1rem;
     text-align: center;
+    padding: 1.25rem;
   }
 `;
 
@@ -390,6 +402,8 @@ const Copyright = styled.p`
   color: ${({ theme }) => theme.colors.textMuted};
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 0.3rem;
   span {
     color: ${({ theme }) => theme.colors.accent};

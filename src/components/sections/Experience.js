@@ -22,15 +22,26 @@ const GlassCard = styled.article`
   backdrop-filter: blur(12px);
   border: 1px solid ${({ theme }) => theme.colors.glassBorder};
   border-radius: ${({ theme }) => theme.radii.xl};
-  padding: 2rem;
+  padding: 1.25rem;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  gap: 1.15rem;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+
+  @media (min-width: ${({ theme }) => theme.breakpoints.sm}) {
+    padding: 1.75rem;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: ${({ theme }) => theme.breakpoints.lg}) {
+    padding: 2rem;
+  }
 
   &:hover {
     border-color: ${({ theme }) => theme.colors.borderHover};
     box-shadow: ${({ theme }) => theme.colors.shadowLg};
+    transform: translateY(-2px);
   }
 `;
 
@@ -165,7 +176,7 @@ const CertPreviewBtn = styled.button`
   position: relative;
   width: 100%;
   flex: 1;
-  min-height: 300px;
+  min-height: 220px;
   border-radius: ${({ theme }) => theme.radii.lg};
   overflow: hidden;
   border: 1px solid ${({ theme }) => theme.colors.border};
@@ -176,6 +187,10 @@ const CertPreviewBtn = styled.button`
   align-items: center;
   justify-content: center;
   transition: transform 0.3s ease, border-color 0.3s ease;
+
+  @media (min-width: ${({ theme }) => theme.breakpoints.sm}) {
+    min-height: 300px;
+  }
 
   &:hover {
     border-color: ${({ theme }) => theme.colors.accent};
@@ -209,8 +224,13 @@ const PreviewBadge = styled.span`
 
 const ActionsRow = styled.div`
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 0.75rem;
+
+  @media (min-width: ${({ theme }) => theme.breakpoints.sm}) {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
 `;
 
 const PrimaryBtn = styled.button`

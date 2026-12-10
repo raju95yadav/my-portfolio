@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { useLanguage } from '@/context/LanguageContext';
 import { profile } from '@/data/profile';
@@ -82,15 +82,15 @@ const ContactContainer = styled.div`
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;
-  padding: 100px 40px;
-  @media (max-width: 768px) {
-    padding: 60px 20px;
-  }
-`;
+  padding: 80px 40px;
 
-const fadeUp = keyframes`
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
+  @media (max-width: 1024px) {
+    padding: 72px 24px;
+  }
+
+  @media (max-width: 640px) {
+    padding: 56px 16px;
+  }
 `;
 
 const SectionEyebrow = styled.div`
@@ -98,8 +98,9 @@ const SectionEyebrow = styled.div`
   align-items: center;
   gap: 12px;
   margin-bottom: 20px;
-  opacity: 0;
-  animation: ${fadeUp} 0.6s ease forwards;
+  opacity: ${({ $visible }) => ($visible ? 1 : 0)};
+  transform: translateY(${({ $visible }) => ($visible ? '0' : '20px')});
+  transition: opacity 0.6s ease, transform 0.6s ease;
 `;
 
 const EyebrowLine = styled.div`
@@ -118,13 +119,14 @@ const EyebrowText = styled.span`
 
 const SectionTitle = styled.h2`
   font-family: ${({ theme }) => theme.fonts.heading};
-  font-size: clamp(50px, 7.5vw, 90px);
+  font-size: clamp(2.25rem, 7.5vw, 5.5rem);
   font-weight: 800;
-  line-height: 0.95;
+  line-height: 0.96;
   letter-spacing: -0.03em;
   margin-bottom: 16px;
-  opacity: 0;
-  animation: ${fadeUp} 0.6s ease 0.1s forwards;
+  opacity: ${({ $visible }) => ($visible ? 1 : 0)};
+  transform: translateY(${({ $visible }) => ($visible ? '0' : '24px')});
+  transition: opacity 0.6s ease 0.08s, transform 0.6s ease 0.08s;
 `;
 
 const TitleLine1 = styled.div`
@@ -148,25 +150,30 @@ const TitleLine2 = styled.div`
 const SectionSub = styled.p`
   font-size: 15px;
   color: ${({ theme }) => theme.colors.textMuted};
-  margin-bottom: 52px;
+  margin-bottom: 40px;
   letter-spacing: 0.02em;
-  opacity: 0;
-  animation: ${fadeUp} 0.6s ease 0.2s forwards;
+  opacity: ${({ $visible }) => ($visible ? 1 : 0)};
+  transform: translateY(${({ $visible }) => ($visible ? '0' : '24px')});
+  transition: opacity 0.6s ease 0.16s, transform 0.6s ease 0.16s;
 `;
 
 const ContactLayout = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 48px;
+  grid-template-columns: 1fr;
+  gap: 32px;
   align-items: start;
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
+
+  @media (min-width: 960px) {
+    grid-template-columns: 1fr 1.35fr;
+    gap: 48px;
   }
 `;
 
 const LeftPanel = styled.div`
-  opacity: 0;
-  animation: ${fadeUp} 0.6s ease 0.3s forwards;
+  min-width: 0;
+  opacity: ${({ $visible }) => ($visible ? 1 : 0)};
+  transform: translateY(${({ $visible }) => ($visible ? '0' : '24px')});
+  transition: opacity 0.65s ease 0.22s, transform 0.65s ease 0.22s;
 `;
 
 const pulseGreen = keyframes`
@@ -237,6 +244,7 @@ const InfoCardIcon = styled.div`
 
 const InfoCardContent = styled.div`
   flex: 1;
+  min-width: 0;
 `;
 
 const InfoCardLabel = styled.div`
@@ -255,6 +263,7 @@ const InfoCardValue = styled.div`
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  overflow-wrap: anywhere;
 `;
 
 const CopyHint = styled.span`
@@ -330,8 +339,10 @@ const FormPanel = styled.form`
   padding: 36px;
   position: relative;
   overflow: hidden;
-  opacity: 0;
-  animation: ${fadeUp} 0.6s ease 0.4s forwards;
+  min-width: 0;
+  opacity: ${({ $visible }) => ($visible ? 1 : 0)};
+  transform: translateY(${({ $visible }) => ($visible ? '0' : '24px')});
+  transition: opacity 0.65s ease 0.3s, transform 0.65s ease 0.3s;
 
   &::before {
     content: '';
@@ -345,7 +356,8 @@ const FormPanel = styled.form`
   }
 
   @media (max-width: 480px) {
-    padding: 24px;
+    padding: 20px;
+    border-radius: 18px;
   }
 `;
 
@@ -614,6 +626,8 @@ const RetryBtn = styled.button`
 
 export default function Contact() {
   const { t, isRTL } = useLanguage();
+  const sectionRef = useRef(null);
+  const [visible, setVisible] = useState(false);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -624,6 +638,19 @@ export default function Contact() {
   const [status, setStatus] = useState('idle'); // idle, sending, success, mailto, error
   const [submitError, setSubmitError] = useState('');
   const [copiedField, setCopiedField] = useState(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setVisible(true);
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   let step = 1;
   if (selectedChip) step = 2;
@@ -708,7 +735,7 @@ export default function Contact() {
   };
 
   return (
-    <ContactSection id="contact">
+    <ContactSection id="contact" ref={sectionRef}>
       <NoiseOverlay />
       <GridBg $isRTL={isRTL} />
       <Orb1 />
@@ -716,21 +743,21 @@ export default function Contact() {
       <Orb3 />
 
       <ContactContainer>
-        <SectionEyebrow>
+        <SectionEyebrow $visible={visible}>
           <EyebrowLine />
           <EyebrowText>{t('contact.eyebrow')}</EyebrowText>
         </SectionEyebrow>
 
-        <SectionTitle>
+        <SectionTitle $visible={visible}>
           <TitleLine1>{t('contact.title1')}</TitleLine1>
           <TitleLine2 $accent>{t('contact.titleAccent')}</TitleLine2>
           <TitleLine2>{t('contact.title2')}</TitleLine2>
         </SectionTitle>
 
-        <SectionSub>{t('contact.subtitle')}</SectionSub>
+        <SectionSub $visible={visible}>{t('contact.subtitle')}</SectionSub>
 
         <ContactLayout>
-          <LeftPanel>
+          <LeftPanel $visible={visible}>
             <StatusBadge>
               <StatusDot />
               {t('contact.availableStatus')}
@@ -824,7 +851,7 @@ export default function Contact() {
             </SocialsRow>
           </LeftPanel>
 
-          <FormPanel onSubmit={handleSubmit}>
+          <FormPanel onSubmit={handleSubmit} $visible={visible}>
             <SuccessOverlay $show={status === 'success' || status === 'mailto'}>
               <SuccessIcon $show={status === 'success' || status === 'mailto'}>✓</SuccessIcon>
               <SuccessTitle>{t('contact.successTitle')}</SuccessTitle>

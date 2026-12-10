@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useEffect, useState, useCallback } from 'react';
+import { useRef, useEffect } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { useLanguage } from '@/context/LanguageContext';
 import useIsMobile from '@/lib/useIsMobile';
@@ -10,7 +10,6 @@ import {
   FiLinkedin,
   FiMail,
   FiFileText,
-  FiRotateCcw,
 } from 'react-icons/fi';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -82,13 +81,14 @@ const spin = keyframes`
 const HeroSection = styled.section`
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
-  overflow: visible;
-  padding: 6rem 0 3rem;
+  overflow: hidden;
+  padding: 6rem 0 4rem;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
-    padding: 5.5rem 0 2rem;
+    padding: 5.5rem 0 3.5rem;
   }
 `;
 
@@ -307,6 +307,16 @@ const HeroActions = styled.div`
   @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
     justify-content: center;
   }
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    width: 100%;
+
+    a {
+      width: 100%;
+      justify-content: center;
+    }
+  }
 `;
 
 const PrimaryBtn = styled.a`
@@ -475,7 +485,12 @@ const PortraitCard = styled.div`
   background: ${({ theme }) => theme.colors.surface};
   box-shadow: ${({ theme }) => theme.colors.shadowLg};
   z-index: 2;
-  cursor: crosshair;
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.borderHover};
+    box-shadow: 0 22px 55px ${({ theme }) => theme.colors.accentGlow};
+  }
 `;
 
 const PortraitImg = styled.img`
@@ -484,15 +499,50 @@ const PortraitImg = styled.img`
   object-fit: cover;
   object-position: top;
   display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+
+  ${PortraitCard}:hover & {
+    transform: scale(1.03);
+  }
 `;
 
-const LiquifyCanvas = styled.canvas`
+const PortraitSheen = styled.div`
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
   z-index: 3;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    280px circle at var(--sheen-x, 50%) var(--sheen-y, 35%),
+    rgba(255, 255, 255, 0.16),
+    transparent 65%
+  );
+
+  ${PortraitCard}:hover & {
+    opacity: 1;
+  }
+`;
+
+const OrbitalBadgeCircle = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.12);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 1.15rem;
+  animation: ${float} ${({ $speed }) => $speed || '5s'} ease-in-out infinite;
+  animation-delay: ${({ $delay }) => $delay || '0s'};
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
+    width: 34px;
+    height: 34px;
+    font-size: 0.9rem;
+  }
 `;
 
 const UniversityBadge = styled.div`
@@ -529,6 +579,13 @@ const StampBadge = styled.div`
   z-index: 6;
   pointer-events: none;
 
+  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
+    width: 68px;
+    height: 68px;
+    bottom: -10px;
+    right: -10px;
+  }
+
   svg {
     width: 100%;
     height: 100%;
@@ -542,39 +599,6 @@ const StampBadge = styled.div`
     font-weight: 800;
     letter-spacing: 0.1em;
     color: ${({ theme }) => theme.colors.accent};
-  }
-`;
-
-const PortraitControlPill = styled.div`
-  margin-top: 1.25rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.4rem 0.95rem;
-  border-radius: ${({ theme }) => theme.radii.full};
-  background: ${({ theme }) => theme.colors.glass};
-  backdrop-filter: blur(10px);
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  z-index: 5;
-`;
-
-const ResetBtn = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.accent};
-
-  &:hover {
-    opacity: 0.8;
   }
 `;
 
@@ -620,13 +644,13 @@ const SkillBarsContainer = styled.div`
   justify-content: flex-start;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
-    width: 90%;
-    inset-inline-end: 5%;
-    inset-inline-start: 5%;
-    padding-top: 16vh;
-    align-content: flex-start;
-    justify-content: space-between;
-    gap: 0.5rem;
+    width: 92%;
+    inset-inline-end: 4%;
+    inset-inline-start: 4%;
+    padding-top: 4.5rem;
+    align-content: center;
+    justify-content: center;
+    gap: 0.6rem;
   }
 `;
 
@@ -685,7 +709,7 @@ const BadgeEmoji = styled.span`
 
 const ScrollIndicator = styled.div`
   position: absolute;
-  bottom: 1.75rem;
+  bottom: 1.5rem;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -695,6 +719,10 @@ const ScrollIndicator = styled.div`
   animation: ${bounce} 2.5s ease infinite;
   cursor: pointer;
   z-index: 10;
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.sm}), (max-height: 700px) {
+    display: none;
+  }
 `;
 
 const ScrollMouse = styled.div`
@@ -726,27 +754,6 @@ const ScrollText = styled.span`
   font-weight: 500;
 `;
 
-function drawCoverTop(ctx, img, w, h) {
-  const imgRatio = img.naturalWidth / img.naturalHeight;
-  const boxRatio = w / h;
-  let drawW;
-  let drawH;
-  let offsetX;
-
-  if (imgRatio > boxRatio) {
-    drawH = h;
-    drawW = h * imgRatio;
-    offsetX = (w - drawW) / 2;
-  } else {
-    drawW = w;
-    drawH = w / imgRatio;
-    offsetX = 0;
-  }
-
-  ctx.clearRect(0, 0, w, h);
-  ctx.drawImage(img, offsetX, 0, drawW, drawH);
-}
-
 export default function Hero() {
   const { t, isRTL } = useLanguage();
   const isMobile = useIsMobile();
@@ -757,258 +764,28 @@ export default function Hero() {
   const textColumnRef = useRef(null);
   const avatarColumnRef = useRef(null);
   const portraitBoxRef = useRef(null);
-  const liquifyCanvasRef = useRef(null);
-
-  const [isWarped, setIsWarped] = useState(false);
-
-  const simRef = useRef({
-    ready: false,
-    isWarped: false,
-    width: 0,
-    height: 0,
-    ctx: null,
-    srcData: null,
-    dstImageData: null,
-    dispX: null,
-    dispY: null,
-    rafId: null,
-    lastPointer: null,
-    decay: 0.89,
-  });
-
-  /* ── Initialize Portrait Liquify Canvas ── */
-  useEffect(() => {
-    let cancelled = false;
-    const img = new window.Image();
-    img.src = profile.avatar;
-
-    const initCanvas = () => {
-      if (cancelled || !img.complete || img.naturalWidth === 0) return;
-      const box = portraitBoxRef.current;
-      const canvas = liquifyCanvasRef.current;
-      if (!box || !canvas) return;
-
-      const rect = box.getBoundingClientRect();
-      const w = Math.max(1, Math.round(rect.width));
-      const h = Math.max(1, Math.round(rect.height));
-
-      canvas.width = w;
-      canvas.height = h;
-
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      if (!ctx) return;
-
-      drawCoverTop(ctx, img, w, h);
-      const srcData = ctx.getImageData(0, 0, w, h);
-      const dstImageData = ctx.createImageData(w, h);
-      dstImageData.data.set(srcData.data);
-
-      const sim = simRef.current;
-      sim.ctx = ctx;
-      sim.width = w;
-      sim.height = h;
-      sim.srcData = srcData;
-      sim.dstImageData = dstImageData;
-      sim.dispX = new Float32Array(w * h);
-      sim.dispY = new Float32Array(w * h);
-      sim.ready = true;
-      sim.isWarped = false;
-    };
-
-    if (img.complete) initCanvas();
-    else img.onload = initCanvas;
-
-    let observer;
-    if (portraitBoxRef.current && typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(initCanvas);
-      observer.observe(portraitBoxRef.current);
-    }
-
-    const simState = simRef.current;
-    return () => {
-      cancelled = true;
-      if (observer) observer.disconnect();
-      if (simState.rafId) {
-        cancelAnimationFrame(simState.rafId);
-        simState.rafId = null;
-      }
-    };
-  }, []);
-
-  const startLiquifyLoop = useCallback(() => {
-    const sim = simRef.current;
-    if (sim.rafId || !sim.ready || !sim.ctx) return;
-
-    const tick = () => {
-      const ctx = sim.ctx;
-      if (!sim.ready || !ctx) {
-        sim.rafId = null;
-        return;
-      }
-
-      const { width: w, height: h, srcData, dstImageData, dispX, dispY, decay } = sim;
-      const src = srcData.data;
-      const dst = dstImageData.data;
-      let maxDisp = 0;
-
-      for (let y = 0; y < h; y += 1) {
-        const rowOffset = y * w;
-        for (let x = 0; x < w; x += 1) {
-          const i = rowOffset + x;
-          const dx = (dispX[i] *= decay);
-          const dy = (dispY[i] *= decay);
-          const dstIdx = i * 4;
-
-          if (dx > -0.14 && dx < 0.14 && dy > -0.14 && dy < 0.14) {
-            dst[dstIdx] = src[dstIdx];
-            dst[dstIdx + 1] = src[dstIdx + 1];
-            dst[dstIdx + 2] = src[dstIdx + 2];
-            dst[dstIdx + 3] = 255;
-            continue;
-          }
-
-          const absDx = dx < 0 ? -dx : dx;
-          const absDy = dy < 0 ? -dy : dy;
-          if (absDx > maxDisp) maxDisp = absDx;
-          if (absDy > maxDisp) maxDisp = absDy;
-
-          let fx = x - dx;
-          let fy = y - dy;
-          if (fx < 0) fx = 0;
-          else if (fx > w - 1.001) fx = w - 1.001;
-          if (fy < 0) fy = 0;
-          else if (fy > h - 1.001) fy = h - 1.001;
-
-          const x0 = fx | 0;
-          const y0 = fy | 0;
-          const tx = fx - x0;
-          const ty = fy - y0;
-          const itx = 1 - tx;
-          const ity = 1 - ty;
-
-          const p00 = (y0 * w + x0) * 4;
-          const p10 = p00 + 4;
-          const p01 = p00 + w * 4;
-          const p11 = p01 + 4;
-
-          const w00 = itx * ity;
-          const w10 = tx * ity;
-          const w01 = itx * ty;
-          const w11 = tx * ty;
-
-          dst[dstIdx] = src[p00] * w00 + src[p10] * w10 + src[p01] * w01 + src[p11] * w11;
-          dst[dstIdx + 1] = src[p00 + 1] * w00 + src[p10 + 1] * w10 + src[p01 + 1] * w01 + src[p11 + 1] * w11;
-          dst[dstIdx + 2] = src[p00 + 2] * w00 + src[p10 + 2] * w10 + src[p01 + 2] * w01 + src[p11 + 2] * w11;
-          dst[dstIdx + 3] = 255;
-        }
-      }
-
-      ctx.putImageData(dstImageData, 0, 0);
-
-      if (maxDisp > 0.16) {
-        sim.rafId = requestAnimationFrame(tick);
-      } else {
-        dispX.fill(0);
-        dispY.fill(0);
-        ctx.putImageData(srcData, 0, 0);
-        sim.rafId = null;
-        sim.decay = 0.89;
-        sim.isWarped = false;
-        setIsWarped(false);
-      }
-    };
-
-    sim.rafId = requestAnimationFrame(tick);
-  }, []);
-
-  const applySmudgeImpulse = useCallback(
-    (relX, relY) => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const sim = simRef.current;
-      if (!sim.ready) return;
-
-      const last = sim.lastPointer;
-      sim.lastPointer = { x: relX, y: relY };
-      if (!last) return;
-
-      const rawVx = relX - last.x;
-      const rawVy = relY - last.y;
-      const speed = Math.hypot(rawVx, rawVy);
-      if (speed < 0.4) return;
-
-      const scale = Math.min(speed, 38) / speed;
-      const vx = rawVx * scale * 1.45;
-      const vy = rawVy * scale * 1.45;
-
-      const radius = 85;
-      const rSq = radius * radius;
-      const { width: w, height: h, dispX, dispY } = sim;
-
-      const minX = Math.max(0, Math.floor(relX - radius));
-      const maxX = Math.min(w - 1, Math.ceil(relX + radius));
-      const minY = Math.max(0, Math.floor(relY - radius));
-      const maxY = Math.min(h - 1, Math.ceil(relY + radius));
-
-      for (let py = minY; py <= maxY; py += 1) {
-        const dy = py - relY;
-        const dySq = dy * dy;
-        const rowOffset = py * w;
-        for (let px = minX; px <= maxX; px += 1) {
-          const dx = px - relX;
-          const distSq = dx * dx + dySq;
-          if (distSq >= rSq) continue;
-
-          const falloff = 1 - Math.sqrt(distSq) / radius;
-          const weight = falloff * falloff;
-          const idx = rowOffset + px;
-
-          const nx = dispX[idx] + vx * weight;
-          const ny = dispY[idx] + vy * weight;
-          dispX[idx] = nx > 72 ? 72 : nx < -72 ? -72 : nx;
-          dispY[idx] = ny > 72 ? 72 : ny < -72 ? -72 : ny;
-        }
-      }
-
-      sim.decay = 0.89;
-      if (!sim.isWarped) {
-        sim.isWarped = true;
-        setIsWarped(true);
-      }
-      startLiquifyLoop();
-    },
-    [startLiquifyLoop]
-  );
 
   const handlePortraitMove = (e) => {
+    if (isMobile || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = e.clientX - rect.left;
     const relY = e.clientY - rect.top;
-    if (avatarRef.current && !isMobile) {
-      const rx = ((relY - rect.height / 2) / rect.height) * -10;
-      const ry = ((relX - rect.width / 2) / rect.width) * 10;
+
+    if (portraitBoxRef.current) {
+      portraitBoxRef.current.style.setProperty('--sheen-x', `${(relX / rect.width) * 100}%`);
+      portraitBoxRef.current.style.setProperty('--sheen-y', `${(relY / rect.height) * 100}%`);
+    }
+
+    if (avatarRef.current) {
+      const rx = ((relY - rect.height / 2) / rect.height) * -8;
+      const ry = ((relX - rect.width / 2) / rect.width) * 8;
       avatarRef.current.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
     }
-    applySmudgeImpulse(relX, relY);
   };
 
   const handlePortraitLeave = () => {
-    simRef.current.lastPointer = null;
     if (avatarRef.current) {
       avatarRef.current.style.transform = '';
-    }
-  };
-
-  const handleResetWarp = () => {
-    const sim = simRef.current;
-    sim.lastPointer = null;
-    if (!sim.ready || !sim.ctx) return;
-    sim.decay = 0.65;
-    if (!sim.rafId) {
-      sim.ctx.putImageData(sim.srcData, 0, 0);
-      sim.dispX.fill(0);
-      sim.dispY.fill(0);
-      sim.isWarped = false;
-      setIsWarped(false);
     }
   };
 
@@ -1017,143 +794,167 @@ export default function Hero() {
     if (!heroRef.current || isMobile === undefined) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: heroRef.current,
-          start: 'top top',
-          end: isMobile ? '+=200%' : '+=300%',
-          pin: true,
-          pinSpacing: true,
-          anticipatePin: 1,
-          scrub: 0.5,
-          refreshPriority: 1,
-        },
-      });
+    const mm = gsap.matchMedia();
 
-      tl.to(
-        textColumnRef.current,
-        {
-          opacity: 0,
-          x: isRTL ? 50 : -50,
-          duration: 1,
-          ease: 'power1.inOut',
-        },
-        0
-      );
+    mm.add(
+      {
+        isDesktop: '(min-width: 1025px)',
+        isCompact: '(max-width: 1024px)',
+      },
+      (context) => {
+        const { isDesktop } = context.conditions;
+        const compactPhone = window.innerWidth < 520;
 
-      tl.to(
-        avatarColumnRef.current,
-        {
-          x: () => {
-            if (isMobile) return 0;
-            return isRTL ? window.innerWidth * 0.34 : -window.innerWidth * 0.34;
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: isDesktop ? '+=260%' : '+=180%',
+            pin: true,
+            pinSpacing: true,
+            anticipatePin: 1,
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+            refreshPriority: 1,
           },
-          duration: 1,
-          ease: 'power1.inOut',
-        },
-        0
-      );
-
-      tl.to(
-        '.scroll-indicator-hero',
-        {
-          opacity: 0,
-          duration: 0.3,
-        },
-        0
-      );
-
-      const orbitalBadges = gsap.utils.toArray('.orbital-badge');
-      const skillBars = gsap.utils.toArray('.skill-bar-wrapper');
-
-      tl.set('.hero-color-overlay', { backgroundColor: 'transparent' }, 0);
-      tl.set(skillBars, { autoAlpha: 0, width: 50, scale: 0.2 }, 0);
-      tl.set('.skill-title', { autoAlpha: 0 }, 0);
-
-      tl.to(
-        '.skill-title',
-        {
-          autoAlpha: 0.07,
-          duration: 2,
-          ease: 'power2.out',
-        },
-        0.7
-      );
-
-      orbitalBadges.forEach((badge, index) => {
-        const startTime = 0.45 + index * 0.12;
-        const impactTime = startTime + 0.28;
-
-        const angle = (Math.PI * 2 * index) / orbitalBadges.length;
-        const radius = isMobile ? 120 : 280;
-        const targetX = Math.cos(angle) * radius * (isRTL ? -1 : 1);
-        const targetY = Math.sin(angle) * radius;
+        });
 
         tl.to(
-          badge,
+          textColumnRef.current,
           {
-            x: targetX,
-            y: targetY,
-            duration: 0.28,
-            ease: 'power2.in',
+            opacity: 0,
+            x: isDesktop ? (isRTL ? 50 : -50) : 0,
+            y: isDesktop ? 0 : -24,
+            duration: 0.9,
+            ease: 'power1.inOut',
           },
-          startTime
+          0
         );
 
-        tl.to(
-          badge,
-          {
-            scale: 2.6,
-            autoAlpha: 0,
-            duration: 0.14,
-            ease: 'power1.out',
-          },
-          impactTime
-        );
-
-        const skillBar = skillBars[index];
-        if (skillBar) {
-          const targetWidth = isMobile ? '48%' : 190;
+        if (isDesktop) {
           tl.to(
-            skillBar,
+            avatarColumnRef.current,
             {
-              autoAlpha: 1,
-              scale: 1,
-              width: targetWidth,
-              duration: 0.35,
-              ease: 'back.out(1.4)',
+              x: () => (isRTL ? window.innerWidth * 0.25 : -window.innerWidth * 0.25),
+              duration: 0.9,
+              ease: 'power1.inOut',
+            },
+            0
+          );
+        } else {
+          tl.to(
+            avatarColumnRef.current,
+            {
+              opacity: 0,
+              scale: 0.9,
+              y: -24,
+              duration: 0.75,
+              ease: 'power1.inOut',
+            },
+            0
+          );
+        }
+
+        tl.to(
+          '.scroll-indicator-hero',
+          {
+            opacity: 0,
+            duration: 0.3,
+          },
+          0
+        );
+
+        const orbitalBadges = gsap.utils.toArray('.orbital-badge');
+        const skillBars = gsap.utils.toArray('.skill-bar-wrapper');
+
+        tl.set('.hero-color-overlay', { backgroundColor: 'transparent' }, 0);
+        tl.set(skillBars, { autoAlpha: 0, width: 50, scale: 0.2 }, 0);
+        tl.set('.skill-title', { autoAlpha: 0 }, 0);
+
+        tl.to(
+          '.skill-title',
+          {
+            autoAlpha: 0.07,
+            duration: 1.8,
+            ease: 'power2.out',
+          },
+          0.6
+        );
+
+        orbitalBadges.forEach((badge, index) => {
+          const startTime = 0.4 + index * 0.1;
+          const impactTime = startTime + 0.26;
+
+          const angle = (Math.PI * 2 * index) / orbitalBadges.length;
+          const radius = isDesktop ? 260 : 110;
+          const targetX = Math.cos(angle) * radius * (isRTL ? -1 : 1);
+          const targetY = Math.sin(angle) * radius;
+
+          tl.to(
+            badge,
+            {
+              x: targetX,
+              y: targetY,
+              duration: 0.26,
+              ease: 'power2.in',
+            },
+            startTime
+          );
+
+          tl.to(
+            badge,
+            {
+              scale: 2.2,
+              autoAlpha: 0,
+              duration: 0.14,
+              ease: 'power1.out',
             },
             impactTime
           );
 
-          tl.to(
-            skillBar.querySelector('.skill-fill'),
-            {
-              width: (i, el) => el.getAttribute('data-percent'),
-              duration: 0.35,
-              ease: 'power2.out',
-            },
-            impactTime + 0.08
-          );
+          const skillBar = skillBars[index];
+          if (skillBar) {
+            const targetWidth = compactPhone ? '48%' : 190;
+            tl.to(
+              skillBar,
+              {
+                autoAlpha: 1,
+                scale: 1,
+                width: targetWidth,
+                duration: 0.32,
+                ease: 'back.out(1.4)',
+              },
+              impactTime
+            );
 
-          tl.to(
-            skillBar.querySelector('.skill-percent'),
-            {
-              opacity: 1,
-              duration: 0.2,
-            },
-            impactTime + 0.16
-          );
-        }
-      });
-    }, heroRef);
+            tl.to(
+              skillBar.querySelector('.skill-fill'),
+              {
+                width: (i, el) => el.getAttribute('data-percent'),
+                duration: 0.32,
+                ease: 'power2.out',
+              },
+              impactTime + 0.08
+            );
+
+            tl.to(
+              skillBar.querySelector('.skill-percent'),
+              {
+                opacity: 1,
+                duration: 0.2,
+              },
+              impactTime + 0.14
+            );
+          }
+        });
+      }
+    );
 
     const refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 150);
 
     return () => {
       clearTimeout(refreshTimer);
-      ctx.revert();
+      mm.revert();
     };
   }, [isRTL, isMobile]);
 
@@ -1425,24 +1226,9 @@ export default function Hero() {
                     pointerEvents: 'none',
                   }}
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      width: '44px',
-                      height: '44px',
-                      borderRadius: '50%',
-                      background: 'rgba(16, 185, 129, 0.1)',
-                      backdropFilter: 'blur(6px)',
-                      border: '1px solid rgba(255,255,255,0.16)',
-                      fontSize: '1.15rem',
-                      animation: `float ${speed} ease-in-out infinite`,
-                      animationDelay: delay,
-                    }}
-                  >
+                  <OrbitalBadgeCircle $speed={speed} $delay={delay}>
                     <BadgeEmoji>{badge.emoji}</BadgeEmoji>
-                  </div>
+                  </OrbitalBadgeCircle>
                 </div>
               );
             })}
@@ -1453,7 +1239,7 @@ export default function Hero() {
               onMouseLeave={handlePortraitLeave}
             >
               <PortraitImg src={profile.avatar} alt="Raju Kumar Portrait" loading="eager" />
-              <LiquifyCanvas ref={liquifyCanvasRef} aria-hidden="true" />
+              <PortraitSheen aria-hidden="true" />
               <UniversityBadge>{t('hero.universityTag')}</UniversityBadge>
             </PortraitCard>
 
@@ -1479,16 +1265,6 @@ export default function Hero() {
               <span>SDE</span>
             </StampBadge>
           </AvatarWrapper>
-
-          <PortraitControlPill>
-            <StatusDot style={{ background: isWarped ? '#34D399' : '#0EA5E9' }} />
-            <span>{t('hero.portraitHint')}</span>
-            <span>|</span>
-            <ResetBtn type="button" onClick={handleResetWarp}>
-              <FiRotateCcw size={11} />
-              <span>{t('hero.portraitReset')}</span>
-            </ResetBtn>
-          </PortraitControlPill>
         </AvatarColumn>
 
         <SkillBarsContainer>

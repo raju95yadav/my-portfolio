@@ -11,12 +11,14 @@ const AboutSection = styled.section`
   position: relative;
   width: 100%;
   height: 100vh;
-  min-height: 760px;
+  height: 100dvh;
+  min-height: 680px;
   background-color: transparent;
-  overflow: visible;
+  overflow: hidden;
   font-family: ${({ theme }) => theme.fonts.body};
 
   @media (min-width: 769px) {
+    min-height: 760px;
     touch-action: none;
   }
 `;
@@ -35,10 +37,15 @@ const UILayer = styled.div`
   inset: 0;
   z-index: 10;
   pointer-events: none;
-  padding: 5.5rem 1.5rem 1.5rem;
+  padding: 4.75rem 1rem 1rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 0.75rem;
+
+  @media (min-width: 640px) {
+    padding: 5.5rem 1.5rem 1.5rem;
+  }
 
   @media (min-width: 768px) {
     padding: 6rem 2.5rem 2rem;
@@ -47,13 +54,47 @@ const UILayer = styled.div`
 
 const HeaderBox = styled.header`
   max-width: 38rem;
+  width: 100%;
   pointer-events: auto;
   background: ${({ theme }) => theme.colors.glass};
   backdrop-filter: blur(12px);
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.radii.xl};
-  padding: 1.25rem 1.5rem;
+  padding: 1rem 1.15rem;
   box-shadow: ${({ theme }) => theme.colors.shadow};
+
+  @media (min-width: 640px) {
+    padding: 1.25rem 1.5rem;
+  }
+`;
+
+const QuickSelectRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+`;
+
+const QuickSelectBtn = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: ${({ theme }) => theme.radii.full};
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.68rem;
+  font-weight: 600;
+  border: 1px solid
+    ${({ $active, theme }) => ($active ? theme.colors.accent : theme.colors.border)};
+  background: ${({ $active, theme }) =>
+    $active ? `${theme.colors.accent}22` : theme.colors.bgSecondary};
+  color: ${({ $active, theme }) => ($active ? theme.colors.accent : theme.colors.textSecondary)};
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.accent};
+    color: ${({ theme }) => theme.colors.accent};
+  }
 `;
 
 const Badge = styled.div`
@@ -111,21 +152,34 @@ const BottomBar = styled.div`
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.9rem;
   pointer-events: auto;
   background: ${({ theme }) => theme.colors.glass};
   backdrop-filter: blur(12px);
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.radii.xl};
-  padding: 1rem 1.5rem;
+  padding: 0.9rem 1.15rem;
   box-shadow: ${({ theme }) => theme.colors.shadow};
+
+  @media (min-width: 640px) {
+    padding: 1rem 1.5rem;
+    gap: 1rem;
+  }
 `;
 
 const MetricsRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.25rem;
+  width: 100%;
+
+  @media (min-width: 540px) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    align-items: center;
+    width: auto;
+  }
 `;
 
 const MetricItem = styled.div`
@@ -151,6 +205,7 @@ const MetricLbl = styled.span`
 const ResumeBtn = styled.a`
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   padding: 0.65rem 1.35rem;
   border-radius: ${({ theme }) => theme.radii.full};
@@ -159,6 +214,10 @@ const ResumeBtn = styled.a`
   font-size: 0.85rem;
   font-weight: 600;
   transition: all 0.25s ease;
+
+  @media (max-width: 539px) {
+    width: 100%;
+  }
 
   &:hover {
     transform: translateY(-2px);
@@ -205,16 +264,19 @@ export default function About() {
     const width = container.clientWidth;
     const height = container.clientHeight;
     const initialDensity = initialThemeName === 'dark' ? 0.025 : 0.012;
+    const aspect = width / Math.max(1, height);
+    const initialFov = aspect < 0.85 ? 50 : aspect < 1.1 ? 42 : 35;
 
-    const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(initialFov, aspect, 0.1, 100);
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(initialBgColor, initialDensity);
 
-    const baseRadius = Math.sqrt(12 * 12 + 15 * 15);
+    const distanceScale = aspect < 0.85 ? 1.25 : 1;
+    const baseRadius = Math.sqrt(12 * 12 + 15 * 15) * distanceScale;
     const baseAngle = Math.atan2(12, 15);
-    const baseHeight = 10;
+    const baseHeight = 10 * distanceScale;
 
-    camera.position.set(12, 10, 15);
+    camera.position.set(12 * distanceScale, baseHeight, 15 * distanceScale);
     camera.lookAt(0, 1, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, alpha: true });
@@ -497,8 +559,10 @@ export default function About() {
 
     const handleResize = () => {
       const w = container.clientWidth;
-      const h = container.clientHeight;
-      camera.aspect = w / h;
+      const h = Math.max(1, container.clientHeight);
+      const nextAspect = w / h;
+      camera.fov = nextAspect < 0.85 ? 50 : nextAspect < 1.1 ? 42 : 35;
+      camera.aspect = nextAspect;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       renderer.setPixelRatio(isMobile ? 1.0 : Math.min(window.devicePixelRatio, 2));
@@ -584,6 +648,23 @@ export default function About() {
             </TitleRow>
             <CardDesc>{hoveredData.desc}</CardDesc>
           </InfoContent>
+          <QuickSelectRow aria-label="Desk items">
+            {['default', 'laptop', 'monitor', 'coffee', 'trophy'].map((key) => {
+              const item = itemsMap[key];
+              if (!item) return null;
+              return (
+                <QuickSelectBtn
+                  key={key}
+                  type="button"
+                  $active={activeKey === key}
+                  onClick={() => handleUpdateUI(key)}
+                >
+                  <span>{item.icon}</span>
+                  <span>{key === 'default' ? 'Overview' : key}</span>
+                </QuickSelectBtn>
+              );
+            })}
+          </QuickSelectRow>
         </HeaderBox>
 
         <BottomBar>

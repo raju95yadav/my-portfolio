@@ -32,7 +32,7 @@ const ProjectsSection = styled.section`
     opacity: 0;
     transition: width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
     will-change: transform, width, height;
-    @media (pointer: coarse) {
+    @media (pointer: coarse), (max-width: 767px) {
       display: none;
     }
   }
@@ -47,23 +47,22 @@ const ProjectsSection = styled.section`
 `;
 
 const StickyContainer = styled.div`
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100dvh;
+  position: relative;
   width: 100%;
   max-width: 100%;
-  overflow: hidden;
-  direction: ltr;
   background-color: ${({ theme }) => theme.colors.bg};
   display: flex;
   flex-direction: column;
-  padding-top: 4.5rem;
-  padding-bottom: 1.25rem;
+  padding: 4rem 0 3rem;
 
   @media (min-width: 768px) {
-    padding-top: 5.25rem;
-    padding-bottom: 1.75rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    direction: ltr;
+    padding: 5rem 0 1.5rem;
   }
 `;
 
@@ -72,7 +71,7 @@ const HeaderBar = styled.div`
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0 1.25rem 0.65rem;
+  padding: 0 1.25rem 1.25rem;
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
@@ -81,7 +80,11 @@ const HeaderBar = styled.div`
   pointer-events: none;
 
   @media (min-width: 640px) {
-    padding: 0 2rem 0.75rem;
+    padding: 0 2rem 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    padding: 0 2rem 0.65rem;
   }
 `;
 
@@ -92,7 +95,7 @@ const Header = styled.header`
 const HeaderTitle = styled.h2`
   font-family: var(--font-anton), 'Anton', ${({ theme }) => theme.fonts.heading};
   letter-spacing: 0.08em;
-  font-size: clamp(1.15rem, 3vw, 1.7rem);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
   line-height: 1.15;
   text-transform: uppercase;
   color: ${({ theme }) => theme.colors.text};
@@ -119,19 +122,19 @@ const ScrollHintText = styled.p`
 `;
 
 const ProgressBarWrapper = styled.div`
-  position: relative;
-  height: 2px;
-  width: calc(100% - 2.5rem);
-  max-width: 1136px;
-  margin: 0.75rem auto 0;
-  background-color: ${({ theme }) => theme.colors.border};
-  z-index: 30;
-  pointer-events: none;
-  flex-shrink: 0;
+  display: none;
 
-  @media (min-width: 640px) {
+  @media (min-width: 768px) {
+    display: block;
+    position: relative;
+    height: 2px;
     width: calc(100% - 4rem);
-    margin: 1rem auto 0;
+    max-width: 1136px;
+    margin: 0.75rem auto 0;
+    background-color: ${({ theme }) => theme.colors.border};
+    z-index: 30;
+    pointer-events: none;
+    flex-shrink: 0;
   }
 `;
 
@@ -144,100 +147,94 @@ const ProgressBar = styled.div`
 `;
 
 const SlidesViewport = styled.div`
-  flex: 1;
-  min-height: 0;
   width: 100%;
   position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
+
+  @media (min-width: 768px) {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
 `;
 
 const ScrollContainer = styled.div`
   display: flex;
-  align-items: center;
-  height: 100%;
-  width: max-content;
-  will-change: transform;
-  direction: ltr;
+  flex-direction: column;
+  gap: 1.75rem;
+  width: 100%;
+  padding: 0 1rem;
+
+  @media (min-width: 640px) and (max-width: 767px) {
+    padding: 0 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+    padding: 0;
+    height: 100%;
+    width: max-content;
+    will-change: transform;
+    direction: ltr;
+  }
 `;
 
 const Slide = styled.article`
-  width: 100vw;
-  height: 100%;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   position: relative;
   flex-shrink: 0;
-  overflow: hidden;
-  padding: 0.25rem 1rem;
   background-color: ${({ theme }) => theme.colors.bg};
 
-  @media (min-width: 640px) {
+  @media (min-width: 768px) {
+    width: 100vw;
+    height: 100%;
+    overflow: hidden;
     padding: 0.5rem 2rem;
-  }
-`;
-
-const TitleParallaxWatermark = styled.h3`
-  position: relative;
-  z-index: 1;
-  font-size: clamp(2.5rem, 10vw, 8rem);
-  font-family: var(--font-anton), 'Anton', ${({ theme }) => theme.fonts.heading};
-  text-transform: uppercase;
-  line-height: 0.9;
-  letter-spacing: 0.03em;
-  text-align: center;
-  pointer-events: none;
-  user-select: none;
-  max-width: 100%;
-  margin: 0 0 -1rem;
-  color: ${({ theme }) =>
-    theme.name === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(26, 26, 46, 0.06)'};
-  -webkit-text-stroke: 1px
-    ${({ theme }) =>
-      theme.name === 'dark' ? 'rgba(255, 255, 255, 0.16)' : 'rgba(26, 26, 46, 0.14)'};
-
-  @media (min-width: 640px) {
-    margin-bottom: -1.65rem;
-  }
-
-  @media (min-width: 1024px) {
-    margin-bottom: -2.25rem;
   }
 `;
 
 const ProjectCardFrame = styled.div`
   width: 100%;
-  max-width: 780px;
-  max-height: calc(100% - 2rem);
+  max-width: 580px;
   background-color: ${({ theme }) => theme.colors.surface};
   overflow: hidden;
   position: relative;
   z-index: 10;
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
+  border-radius: 18px;
   box-shadow: ${({ theme }) => theme.colors.shadowLg};
   border: 1px solid ${({ theme }) => theme.colors.border};
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.borderHover};
+  }
 
   @media (min-width: 768px) {
     max-width: 720px;
+    max-height: calc(100% - 0.75rem);
   }
 
-  @media (min-width: 1025px) {
-    max-width: 820px;
+  @media (min-width: 960px) {
+    max-width: 980px;
   }
 `;
 
 const BrowserBar = styled.div`
-  height: 2.15rem;
-  background-color: ${({ theme }) => (theme.name === 'dark' ? '#1e1e2e' : '#e5e7eb')};
+  height: 2.25rem;
+  background-color: ${({ theme }) => (theme.name === 'dark' ? '#161B2E' : '#e5e7eb')};
   display: flex;
   align-items: center;
   padding: 0 1rem;
-  gap: 0.5rem;
+  gap: 0.45rem;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   flex-shrink: 0;
 `;
@@ -247,14 +244,16 @@ const Dot = styled.div`
   height: 10px;
   border-radius: 50%;
   background-color: ${(props) => props.$color};
+  flex-shrink: 0;
 `;
 
 const BrowserAddressBar = styled.div`
   flex: 1;
-  height: 1.3rem;
-  background-color: ${({ theme }) => (theme.name === 'dark' ? '#121220' : '#f9fafb')};
+  min-width: 0;
+  height: 1.35rem;
+  background-color: ${({ theme }) => (theme.name === 'dark' ? '#0D1221' : '#f9fafb')};
   border-radius: 6px;
-  margin-left: 0.75rem;
+  margin-left: 0.65rem;
   padding: 0 0.75rem;
   display: flex;
   align-items: center;
@@ -266,32 +265,40 @@ const BrowserAddressBar = styled.div`
   white-space: nowrap;
 `;
 
-const ImageInnerContainer = styled.div`
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  overflow-y: auto;
-  overflow-x: hidden;
-  width: 100%;
+const CardBody = styled.div`
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  min-height: 0;
+  width: 100%;
+
+  @media (min-width: 960px) {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    min-height: 390px;
+    max-height: min(465px, calc(100dvh - 11.5rem));
+  }
 `;
 
-const GradientOverlay = styled.div`
-  position: absolute;
-  inset: 0;
-  background: ${({ theme }) =>
-    theme.name === 'dark'
-      ? 'linear-gradient(to top, rgba(10,10,26,0.94) 0%, rgba(10,10,26,0.68) 45%, rgba(10,10,26,0.14) 100%)'
-      : 'linear-gradient(to top, rgba(250,250,250,0.96) 0%, rgba(250,250,250,0.74) 45%, rgba(250,250,250,0.12) 100%)'};
-  z-index: 10;
-  transition: opacity 0.5s ease;
-  opacity: 0.9;
-  pointer-events: none;
+const PreviewPane = styled.div`
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: ${({ theme }) => (theme.name === 'dark' ? '#070B14' : '#f1f5f9')};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+  flex-shrink: 0;
 
-  ${ProjectCardFrame}:hover & {
-    opacity: 0.98;
+  @media (min-width: 768px) and (max-width: 959px) {
+    aspect-ratio: 16 / 8.5;
+    max-height: 235px;
+  }
+
+  @media (min-width: 960px) {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 380px;
+    border-bottom: none;
+    border-right: 1px solid ${({ theme }) => theme.colors.border};
   }
 `;
 
@@ -299,16 +306,26 @@ const ProjectImageWrapper = styled.div`
   position: absolute;
   inset: 0;
   will-change: transform;
-  transition: transform 0.7s ease;
-  transform: scale(1);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 
   img {
     object-position: top center;
   }
 
   ${ProjectCardFrame}:hover & {
-    transform: scale(1.04);
+    transform: scale(1.035);
   }
+`;
+
+const PreviewVignette = styled.div`
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(7, 11, 20, 0.25) 0%,
+    transparent 32%
+  );
 `;
 
 const ProjectInfo = styled.div`
@@ -316,30 +333,33 @@ const ProjectInfo = styled.div`
   z-index: 20;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  margin-top: auto;
-  padding: 5.5rem 1.25rem 1.25rem;
-  background: ${({ theme }) =>
-    theme.name === 'dark'
-      ? 'linear-gradient(to top, rgba(10,10,26,0.98) 0%, rgba(10,10,26,0.88) 72%, rgba(10,10,26,0) 100%)'
-      : 'linear-gradient(to top, rgba(250,250,250,0.98) 0%, rgba(250,250,250,0.9) 72%, rgba(250,250,250,0) 100%)'};
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  min-width: 0;
   direction: ${({ $isRTL }) => ($isRTL ? 'rtl' : 'ltr')};
+  background: ${({ theme }) => theme.colors.surface};
 
   @media (min-width: 640px) {
-    padding: 8rem 2rem 2rem;
-    gap: 0.7rem;
+    padding: 1.5rem 1.75rem;
   }
 
-  @media (min-width: 1024px) {
-    padding: 9.5rem 2rem 2rem;
+  @media (min-width: 768px) and (max-width: 959px) {
+    padding: 1.15rem 1.5rem 1.35rem;
+    gap: 0.55rem;
+  }
+
+  @media (min-width: 960px) {
+    padding: 1.75rem 1.85rem;
+    overflow-y: auto;
   }
 `;
 
 const ProjectRole = styled.p`
   color: ${({ theme }) => theme.colors.accent};
   font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: clamp(0.68rem, 1.5vw, 0.8rem);
-  letter-spacing: 0.16em;
+  font-size: clamp(0.68rem, 1.3vw, 0.78rem);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   font-weight: 700;
   margin: 0;
@@ -347,12 +367,12 @@ const ProjectRole = styled.p`
 
 const RoleIndex = styled.span`
   font-weight: 700;
-  margin-right: 0.5rem;
+  margin-right: 0.45rem;
   color: ${({ theme }) => theme.colors.textMuted};
 `;
 
 const CardProjectTitle = styled.h4`
-  font-size: clamp(1.3rem, 2.8vw, 2rem);
+  font-size: clamp(1.3rem, 2.4vw, 1.85rem);
   font-weight: 800;
   color: ${({ theme }) => theme.colors.text};
   margin: 0;
@@ -361,40 +381,37 @@ const CardProjectTitle = styled.h4`
 
 const ProjectDescText = styled.p`
   color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: clamp(0.82rem, 1.4vw, 0.94rem);
-  line-height: 1.55;
-  max-width: 38rem;
+  font-size: clamp(0.84rem, 1.2vw, 0.92rem);
+  line-height: 1.6;
   margin: 0;
 `;
 
 const TechRow = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.4rem;
 `;
 
 const TechPill = styled.span`
   font-family: ${({ theme }) => theme.fonts.mono};
   font-size: 0.7rem;
-  padding: 0.25rem 0.6rem;
+  padding: 0.24rem 0.55rem;
   border-radius: 6px;
   background: ${({ theme }) =>
-    theme.name === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(26,26,46,0.06)'};
+    theme.name === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(26,26,46,0.05)'};
   border: 1px solid ${({ theme }) => theme.colors.border};
   color: ${({ theme }) => theme.colors.text};
 `;
 
 const ActionsRow = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  margin-top: 0.35rem;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.25rem;
   width: 100%;
 
-  @media (min-width: 640px) {
-    flex-direction: row;
-    flex-wrap: wrap;
-    width: auto;
+  @media (max-width: 479px) {
+    flex-direction: column;
   }
 `;
 
@@ -403,13 +420,13 @@ const PrimaryLink = styled.a`
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.7rem 1.25rem;
-  min-height: 42px;
+  padding: 0.65rem 1.15rem;
+  min-height: 40px;
   border-radius: ${({ theme }) => theme.radii.full};
   background: ${({ theme }) => theme.colors.gradient};
   color: #ffffff;
   font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -419,10 +436,6 @@ const PrimaryLink = styled.a`
     transform: translateY(-2px);
     box-shadow: 0 8px 20px ${({ theme }) => theme.colors.accentGlow};
   }
-
-  @media (min-width: 640px) {
-    padding: 0.6rem 1.15rem;
-  }
 `;
 
 const SecondaryLink = styled.a`
@@ -430,14 +443,14 @@ const SecondaryLink = styled.a`
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.7rem 1.15rem;
-  min-height: 42px;
+  padding: 0.65rem 1.05rem;
+  min-height: 40px;
   border-radius: ${({ theme }) => theme.radii.full};
-  background: ${({ theme }) => theme.colors.surface};
+  background: ${({ theme }) => theme.colors.glass};
   border: 1px solid ${({ theme }) => theme.colors.border};
   color: ${({ theme }) => theme.colors.text};
   font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -446,10 +459,6 @@ const SecondaryLink = styled.a`
   &:hover {
     border-color: ${({ theme }) => theme.colors.accent};
     color: ${({ theme }) => theme.colors.accent};
-  }
-
-  @media (min-width: 640px) {
-    padding: 0.6rem 1.05rem;
   }
 `;
 
@@ -462,10 +471,14 @@ export default function Projects() {
   const progressBarRef = useRef(null);
   const cursorRef = useRef(null);
 
-  const [sectionHeight, setSectionHeight] = useState('300vh');
+  const [sectionHeight, setSectionHeight] = useState('auto');
 
   useEffect(() => {
     const updateHeight = () => {
+      if (window.innerWidth < 768) {
+        setSectionHeight('auto');
+        return;
+      }
       const totalHeight = (projects.length - 1) * window.innerWidth + window.innerHeight * 1.15;
       setSectionHeight(`${totalHeight}px`);
     };
@@ -479,9 +492,11 @@ export default function Projects() {
     if (!sectionRef.current || !containerRef.current) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    let ctx;
+    let mm;
     const timer = setTimeout(() => {
-      ctx = gsap.context(() => {
+      mm = gsap.matchMedia();
+
+      mm.add('(min-width: 768px)', () => {
         gsap.set(containerRef.current, { x: 0 });
         if (progressBarRef.current) {
           gsap.set(progressBarRef.current, { scaleX: 0, transformOrigin: 'left' });
@@ -530,35 +545,22 @@ export default function Projects() {
             tl.to(
               imgEl,
               {
-                objectPosition: '50% 45%',
+                objectPosition: '50% 35%',
                 ease: 'none',
                 duration: 0.95,
               },
               0.05
             );
           }
-
-          const titles = slide.querySelectorAll('.title-parallax');
-          titles.forEach((title) => {
-            tl.to(
-              title,
-              {
-                x: '-4%',
-                ease: 'none',
-                duration: 0.95,
-              },
-              0.05
-            );
-          });
         });
-      }, sectionRef);
+      });
 
       ScrollTrigger.refresh();
-    }, 500);
+    }, 300);
 
     return () => {
       clearTimeout(timer);
-      if (ctx) ctx.revert();
+      if (mm) mm.revert();
     };
   }, [isRTL]);
 
@@ -569,9 +571,11 @@ export default function Projects() {
     let cursorY = window.innerHeight / 2;
     let targetCursorX = cursorX;
     let targetCursorY = cursorY;
+    let hasMoved = false;
     let animationFrameId;
 
     const handleMouseMove = (e) => {
+      hasMoved = true;
       targetCursorX = e.clientX;
       targetCursorY = e.clientY;
     };
@@ -579,13 +583,14 @@ export default function Projects() {
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     const animateCursor = () => {
-      if (!sectionRef.current) {
+      if (!sectionRef.current || window.innerWidth < 768) {
+        cursorRef.current?.classList.remove('active');
         animationFrameId = requestAnimationFrame(animateCursor);
         return;
       }
 
       const sectionRect = sectionRef.current.getBoundingClientRect();
-      if (sectionRect.top <= window.innerHeight && sectionRect.bottom >= 0) {
+      if (hasMoved && sectionRect.top <= window.innerHeight && sectionRect.bottom >= 0) {
         cursorRef.current?.classList.add('active');
       } else {
         cursorRef.current?.classList.remove('active');
@@ -642,10 +647,6 @@ export default function Projects() {
 
               return (
                 <Slide key={project.id} className="slide" data-index={index}>
-                  <TitleParallaxWatermark className="title-parallax" aria-hidden="true">
-                    {title}
-                  </TitleParallaxWatermark>
-
                   <ProjectCardFrame
                     onMouseEnter={handleMouseEnterImage}
                     onMouseLeave={handleMouseLeaveImage}
@@ -658,19 +659,23 @@ export default function Projects() {
                         {project.internalAnchor ? 'nitjsr.ac.in // cse-internship-2026' : primaryLink}
                       </BrowserAddressBar>
                     </BrowserBar>
-                    <ImageInnerContainer>
-                      <GradientOverlay />
-                      <ProjectImageWrapper className="parallax-bg">
-                        <Image
-                          src={translated?.image || project.image}
-                          alt={`${title} project preview`}
-                          fill
-                          sizes="(max-width: 768px) 92vw, 820px"
-                          style={{ objectFit: 'cover', objectPosition: 'top center' }}
-                          priority={index === 0}
-                          unoptimized={true}
-                        />
-                      </ProjectImageWrapper>
+
+                    <CardBody>
+                      <PreviewPane>
+                        <ProjectImageWrapper className="parallax-bg">
+                          <Image
+                            src={translated?.image || project.image}
+                            alt={`${title} project preview`}
+                            fill
+                            sizes="(max-width: 767px) 94vw, (max-width: 959px) 720px, 550px"
+                            style={{ objectFit: 'cover', objectPosition: 'top center' }}
+                            priority={index === 0}
+                            unoptimized={true}
+                          />
+                        </ProjectImageWrapper>
+                        <PreviewVignette aria-hidden="true" />
+                      </PreviewPane>
+
                       <ProjectInfo $isRTL={isRTL}>
                         <ProjectRole>
                           <RoleIndex>{project.index}</RoleIndex> {role}
@@ -733,7 +738,7 @@ export default function Projects() {
                           )}
                         </ActionsRow>
                       </ProjectInfo>
-                    </ImageInnerContainer>
+                    </CardBody>
                   </ProjectCardFrame>
                 </Slide>
               );

@@ -19,12 +19,22 @@ const Nav = styled.nav`
   left: 0;
   right: 0;
   z-index: 1000;
-  padding: ${({ $scrolled }) => ($scrolled ? '0.75rem 0' : '1.25rem 0')};
+  padding: ${({ $scrolled }) => ($scrolled ? '0.75rem 0' : '1.05rem 0')};
   background: ${({ $scrolled, theme }) =>
-    $scrolled ? theme.colors.navBg : 'transparent'};
-  backdrop-filter: ${({ $scrolled }) => ($scrolled ? 'blur(20px) saturate(180%)' : 'none')};
-  border-bottom: ${({ $scrolled, theme }) =>
-    $scrolled ? `1px solid ${theme.colors.border}` : 'none'};
+    $scrolled
+      ? theme.colors.navBg
+      : theme.name === 'dark'
+        ? 'rgba(7, 11, 20, 0.74)'
+        : 'rgba(250, 250, 250, 0.82)'};
+  backdrop-filter: blur(12px) saturate(170%);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  border-bottom: 1px solid
+    ${({ $scrolled, theme }) =>
+      $scrolled
+        ? theme.colors.border
+        : theme.name === 'dark'
+          ? 'rgba(255, 255, 255, 0.06)'
+          : 'rgba(15, 23, 42, 0.06)'};
   transition: all 0.3s ease;
   animation: ${scrollDown} 0.6s ease;
 `;

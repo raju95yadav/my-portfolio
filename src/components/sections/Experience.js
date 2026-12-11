@@ -361,6 +361,12 @@ export default function Experience() {
   const bullets = Array.isArray(t('experience.bullets')) ? t('experience.bullets') : exp.highlights;
 
   useEffect(() => {
+    const handleOpenCert = () => setIsCertOpen(true);
+    window.addEventListener('open-nit-certificate', handleOpenCert);
+    return () => window.removeEventListener('open-nit-certificate', handleOpenCert);
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') setIsCertOpen(false);
     };

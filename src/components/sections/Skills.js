@@ -12,13 +12,14 @@ const BentoGrid = styled.div`
   gap: 1rem;
   grid-auto-rows: auto;
   width: 100%;
+  max-width: 100%;
 
-  @media (min-width: 768px) and (max-width: 1024px) {
+  @media (min-width: 768px) and (max-width: 1023px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
+    gap: 1.25rem;
   }
 
-  @media (min-width: 1025px) {
+  @media (min-width: 1024px) {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 1.5rem;
     grid-auto-rows: minmax(260px, auto);
@@ -30,6 +31,7 @@ const BentoCardWrapper = styled.div`
   overflow: hidden;
   min-width: 0;
   width: 100%;
+  max-width: 100%;
   border-radius: ${({ theme }) => theme.radii.xl};
   background: ${({ theme }) => theme.colors.glass};
   border: 1px solid ${({ theme }) => theme.colors.glassBorder};
@@ -38,7 +40,7 @@ const BentoCardWrapper = styled.div`
   ${({ $spanColsTablet }) =>
     $spanColsTablet === 2 &&
     `
-    @media (min-width: 768px) and (max-width: 1024px) {
+    @media (min-width: 768px) and (max-width: 1023px) {
       grid-column: span 2 / span 2;
     }
   `}
@@ -46,7 +48,7 @@ const BentoCardWrapper = styled.div`
   ${({ $spanColsDesktop }) =>
     $spanColsDesktop &&
     `
-    @media (min-width: 1025px) {
+    @media (min-width: 1024px) {
       grid-column: span ${$spanColsDesktop} / span ${$spanColsDesktop};
     }
   `}
@@ -54,7 +56,7 @@ const BentoCardWrapper = styled.div`
   ${({ $spanRowsDesktop }) =>
     $spanRowsDesktop === 2 &&
     `
-    @media (min-width: 1025px) {
+    @media (min-width: 1024px) {
       grid-row: span 2 / span 2;
     }
   `}
@@ -92,13 +94,19 @@ const CardContent = styled.div`
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 
   @media (min-width: 640px) {
-    padding: 1.75rem;
+    padding: 1.5rem;
+    gap: 1.35rem;
   }
 
-  @media (min-width: 1025px) {
+  @media (min-width: 1024px) {
+    padding: 1.75rem;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 1200px) {
     padding: 2rem;
   }
 
@@ -113,7 +121,7 @@ const CardContent = styled.div`
   `
       : $flexRowFrom === 'lg'
         ? `
-    @media (min-width: 1025px) {
+    @media (min-width: 1024px) {
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
@@ -157,38 +165,46 @@ const IconWrapper = styled.div`
 `;
 
 const CardTitle = styled.h3`
-  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  font-size: clamp(1.2rem, 2.2vw, 1.5rem);
   font-weight: bold;
   color: ${({ theme }) => theme.colors.text};
   margin-bottom: 0.65rem;
   z-index: 20;
+  overflow-wrap: break-word;
 `;
 
 const CardDesc = styled.p`
   color: ${({ theme }) => theme.colors.textMuted};
-  font-size: 0.94rem;
+  font-size: clamp(0.875rem, 1.1vw, 0.94rem);
   line-height: 1.6;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
   z-index: 20;
+  overflow-wrap: break-word;
 `;
 
 const TechTags = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.45rem;
   margin-top: auto;
   z-index: 20;
   width: 100%;
   min-width: 0;
+
+  @media (min-width: 640px) {
+    gap: 0.5rem;
+  }
 `;
 
 const TechTag = styled.span`
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.38rem 0.72rem;
+  padding: 0.35rem 0.68rem;
   max-width: 100%;
   min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
   background: ${({ theme }) =>
     theme.name === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)'};
   color: ${({ theme }) => theme.colors.textSecondary};
@@ -207,25 +223,25 @@ const FrontendGraphic = styled.div`
   @media (min-width: 640px) {
     display: block;
     width: 100%;
-    max-width: 260px;
-    height: 195px;
+    max-width: 240px;
+    height: 185px;
     margin: 0 auto;
   }
 
   @media (min-width: 768px) {
-    width: 225px;
-    height: 185px;
+    width: 215px;
+    height: 180px;
     margin: 0;
   }
 
-  @media (min-width: 1025px) {
-    width: 245px;
-    height: 205px;
+  @media (min-width: 1024px) {
+    width: 205px;
+    height: 180px;
   }
 
   @media (min-width: 1200px) {
-    width: 280px;
-    height: 225px;
+    width: 265px;
+    height: 215px;
   }
 
   .perspective-container {
@@ -249,18 +265,46 @@ const BackendGraphic = styled.div`
   flex-grow: 1;
   position: relative;
   width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 0.85rem;
-  padding: 0.5rem 0;
-  opacity: 0.6;
+  gap: 0.65rem;
+  padding: 0.25rem 0;
+  opacity: 0.72;
   transition: opacity 0.5s ease;
   z-index: 10;
 
+  @media (min-width: 1024px) {
+    gap: 0.85rem;
+    padding: 0.5rem 0;
+  }
+
   ${BentoCardWrapper}:hover & {
     opacity: 1;
+  }
+`;
+
+const BackendNodeBar = styled.div`
+  width: 100%;
+  max-width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+
+  @media (min-width: 640px) {
+    max-width: 300px;
+  }
+
+  @media (min-width: 1024px) {
+    max-width: 240px;
+    padding: 0.65rem 0.75rem;
   }
 `;
 
@@ -276,20 +320,20 @@ const UIGraphic = styled.div`
     padding: 0.25rem 0;
   }
 
-  @media (min-width: 1025px) {
+  @media (min-width: 1024px) {
     padding-left: 0.5rem;
   }
 
   [dir='rtl'] & {
-    @media (min-width: 1025px) {
+    @media (min-width: 1024px) {
       padding-left: 0;
       padding-right: 0.5rem;
     }
   }
 
   .circle-container {
-    width: 9.25rem;
-    height: 9.25rem;
+    width: 8.5rem;
+    height: 8.5rem;
     background: rgba(30, 41, 59, 0.3);
     border-radius: 50%;
     border: 1px solid rgba(51, 65, 85, 0.5);
@@ -297,7 +341,12 @@ const UIGraphic = styled.div`
     animation: spin 20s linear infinite;
     transition: border-color 0.5s ease;
 
-    @media (min-width: 1025px) {
+    @media (min-width: 1024px) {
+      width: 9.25rem;
+      height: 9.25rem;
+    }
+
+    @media (min-width: 1200px) {
       width: 11rem;
       height: 11rem;
     }
@@ -487,35 +536,22 @@ export default function Skills() {
 
         {/* 2. Backend, DB & Languages (Tablet: span 1, Desktop: col-span-5 row-span-2) */}
         <BentoCard spanColsTablet={1} spanColsDesktop={5} spanRowsDesktop={2}>
-          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          <CardTextColumn style={{ flex: '0 0 auto' }}>
             <IconWrapper>
               <FiDatabase />
             </IconWrapper>
             <CardTitle>{t('skills.backend')}</CardTitle>
-            <CardDesc>{t('skills.backendDesc')}</CardDesc>
-          </div>
+            <CardDesc style={{ marginBottom: 0 }}>{t('skills.backendDesc')}</CardDesc>
+          </CardTextColumn>
 
           <BackendGraphic>
             {[1, 2, 3].map((node) => (
-              <div
-                key={node}
-                style={{
-                  width: '100%',
-                  maxWidth: '210px',
-                  padding: '0.65rem 0.75rem',
-                  borderRadius: '0.5rem',
-                  background: 'rgba(30,41,59,0.5)',
-                  border: '1px solid rgba(16,185,129,0.25)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                }}
-              >
+              <BackendNodeBar key={node}>
                 <FiTerminal size={14} color="#10b981" style={{ flexShrink: 0 }} />
                 <div style={{ height: '6px', width: '100%', background: '#334155', borderRadius: '9999px', overflow: 'hidden' }}>
                   <div style={{ height: '100%', background: '#10b981', borderRadius: '9999px', width: `${(node / 3) * 100}%` }} />
                 </div>
-              </div>
+              </BackendNodeBar>
             ))}
           </BackendGraphic>
 

@@ -3,6 +3,7 @@ import { useRef, useEffect } from 'react';
 import styled from 'styled-components';
 
 const SectionContainer = styled.section`
+  width: 100%;
   padding: ${({ theme }) => theme.spacing.section} 0;
   opacity: 0;
   transform: translateY(40px);
@@ -15,9 +16,14 @@ const SectionContainer = styled.section`
 `;
 
 const Container = styled.div`
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 ${({ theme }) => theme.spacing.xl};
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
+    padding: 0 ${({ theme }) => theme.spacing.lg};
+  }
 
   @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
     padding: 0 ${({ theme }) => theme.spacing.md};

@@ -1,43 +1,27 @@
 'use client';
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { locales, detectLocale, getTranslation } from '@/i18n';
+import { locales, getTranslation } from '@/i18n';
 
 const LanguageContext = createContext();
 
 export function LanguageProvider({ children }) {
-    const [locale, setLocaleState] = useState('en');
-    const [mounted, setMounted] = useState(false);
+    const [locale] = useState('en');
 
-    useEffect(() => {
-        setMounted(true);
-        const stored = localStorage.getItem('portfolio-locale');
-        if (stored && locales[stored]) {
-            setLocaleState(stored);
-        } else {
-            setLocaleState(detectLocale());
-        }
-    }, []);
-
-    const setLocale = useCallback((code) => {
-        if (locales[code]) {
-            setLocaleState(code);
-            localStorage.setItem('portfolio-locale', code);
-        }
+    const setLocale = useCallback(() => {
+        // English-only canonical experience until full multi-locale dictionaries are complete
     }, []);
 
     const t = useCallback((key) => {
-        return getTranslation(locale, key);
-    }, [locale]);
+        return getTranslation('en', key);
+    }, []);
 
     const dir = locales[locale]?.dir || 'ltr';
     const isRTL = dir === 'rtl';
 
     useEffect(() => {
-        if (mounted) {
-            document.documentElement.setAttribute('lang', locale);
-            document.documentElement.setAttribute('dir', dir);
-        }
-    }, [locale, dir, mounted]);
+        document.documentElement.setAttribute('lang', 'en');
+        document.documentElement.setAttribute('dir', 'ltr');
+    }, []);
 
     return (
         <LanguageContext.Provider value={{ locale, setLocale, t, dir, isRTL }}>

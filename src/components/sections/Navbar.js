@@ -1,11 +1,10 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { localeList } from '@/i18n';
 import { profile } from '@/data/profile';
-import { FiSun, FiMoon, FiMenu, FiX, FiChevronDown, FiFileText } from 'react-icons/fi';
+import { FiSun, FiMoon, FiMenu, FiX, FiFileText } from 'react-icons/fi';
 import LogoIcon from '@/components/Logo';
 
 const scrollDown = keyframes`
@@ -197,70 +196,6 @@ const IconBtn = styled.button`
   }
 `;
 
-const LangDropdown = styled.div`
-  position: relative;
-`;
-
-const LangBtn = styled.button`
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: ${({ theme }) => theme.radii.full};
-  background: ${({ theme }) => theme.colors.bgSecondary};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  color: ${({ theme }) => theme.colors.text};
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-
-  &:hover {
-    border-color: ${({ theme }) => theme.colors.accent};
-  }
-
-  svg {
-    font-size: 0.75rem;
-    color: ${({ theme }) => theme.colors.textMuted};
-  }
-`;
-
-const LangMenu = styled.div`
-  position: absolute;
-  top: calc(100% + 8px);
-  ${({ $isRTL }) => ($isRTL ? 'left: 0;' : 'right: 0;')}
-  background: ${({ theme }) => theme.colors.surface};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.lg};
-  padding: 0.5rem;
-  min-width: 150px;
-  box-shadow: ${({ theme }) => theme.colors.shadowLg};
-  display: ${({ $open }) => ($open ? 'block' : 'none')};
-  z-index: 100;
-`;
-
-const LangMenuItem = styled.button`
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.6rem 0.75rem;
-  border-radius: ${({ theme }) => theme.radii.md};
-  background: ${({ $active, theme }) =>
-    $active ? theme.colors.accentGlow : 'transparent'};
-  color: ${({ $active, theme }) =>
-    $active ? theme.colors.accent : theme.colors.text};
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-align: start;
-
-  &:hover {
-    background: ${({ theme }) => theme.colors.bgSecondary};
-  }
-`;
-
 const MenuButton = styled.button`
   display: none;
   width: 40px;
@@ -336,12 +271,10 @@ const MobileContactBtn = styled.a`
 
 export default function Navbar() {
   const { isDark, toggleTheme } = useTheme();
-  const { locale, setLocale, t, isRTL } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [langOpen, setLangOpen] = useState(false);
   const [active, setActive] = useState('');
-  const langRef = useRef(null);
 
   const links = [
     { label: t('nav.about'), href: '#about' },
@@ -368,21 +301,13 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (langRef.current && !langRef.current.contains(e.target)) {
-        setLangOpen(false);
-      }
-    };
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setMenuOpen(false);
-        setLangOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
@@ -399,8 +324,6 @@ export default function Navbar() {
     const el = document.querySelector(href);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
-
-  const currentLocale = localeList.find((l) => l.code === locale);
 
   return (
     <>
@@ -453,42 +376,6 @@ export default function Navbar() {
           </NavLinks>
 
           <NavActions>
-            <LangDropdown ref={langRef}>
-              <LangBtn
-                type="button"
-                onClick={() => setLangOpen(!langOpen)}
-                aria-label="Select language"
-                aria-expanded={langOpen}
-              >
-                <img
-                  src={currentLocale?.flag}
-                  alt={currentLocale?.name}
-                  style={{ width: '20px', height: '14px', borderRadius: '2px', objectFit: 'cover' }}
-                />
-                <FiChevronDown />
-              </LangBtn>
-              <LangMenu $open={langOpen} $isRTL={isRTL}>
-                {localeList.map((l) => (
-                  <LangMenuItem
-                    key={l.code}
-                    type="button"
-                    $active={locale === l.code}
-                    onClick={() => {
-                      setLocale(l.code);
-                      setLangOpen(false);
-                    }}
-                  >
-                    <img
-                      src={l.flag}
-                      alt={l.name}
-                      style={{ width: '20px', height: '14px', borderRadius: '2px', objectFit: 'cover' }}
-                    />{' '}
-                    {l.name}
-                  </LangMenuItem>
-                ))}
-              </LangMenu>
-            </LangDropdown>
-
             <IconBtn type="button" onClick={toggleTheme} aria-label="Toggle theme">
               {isDark ? <FiSun /> : <FiMoon />}
             </IconBtn>

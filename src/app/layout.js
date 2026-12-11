@@ -34,9 +34,9 @@ const anton = Anton({
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
-  title: 'Raju Portfolio (Full Stack Developer)',
+  title: 'Raju Kumar — Full-Stack MERN & Real-Time Systems Developer',
   description:
-    'Raju Kumar is a B.Tech Computer Science student at Guru Ghasidas Vishwavidyalaya (GGV Bilaspur) and a Full-Stack MERN Developer building e-commerce, real-time WebRTC/AI, and blockchain access-control applications.',
+    'Raju Kumar — Full-Stack MERN & Real-Time Systems Developer engineering fault-tolerant e-commerce, WebRTC/Socket.io communication platforms, and Hyperledger Fabric access-control systems.',
   keywords: [
     'Raju Kumar',
     'Full-Stack Developer',
@@ -56,22 +56,22 @@ export const metadata = {
   authors: [{ name: 'Raju Kumar' }],
   creator: 'Raju Kumar',
   openGraph: {
-    title: 'Raju Kumar | B.Tech CSE (GGV Bilaspur) • Full-Stack MERN Developer',
+    title: 'Raju Kumar — Full-Stack MERN & Real-Time Systems Developer',
     description:
-      'B.Tech Computer Science student and Full-Stack MERN Developer building e-commerce, real-time communication, and AI web applications.',
+      'Engineering fault-tolerant MERN applications, real-time WebRTC/Socket.io systems, and AI-powered web products built for production.',
     type: 'website',
     images: [
       {
         url: '/images/raju-avatar.jpg',
-        alt: 'Raju Kumar — Full-Stack MERN Developer',
+        alt: 'Raju Kumar — Full-Stack MERN & Real-Time Systems Developer',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Raju Kumar | B.Tech CSE (GGV Bilaspur) • Full-Stack MERN Developer',
+    title: 'Raju Kumar — Full-Stack MERN & Real-Time Systems Developer',
     description:
-      'B.Tech Computer Science student and Full-Stack MERN Developer building e-commerce and real-time web applications.',
+      'Engineering fault-tolerant MERN applications, real-time WebRTC/Socket.io systems, and AI-powered web products built for production.',
     images: ['/images/raju-avatar.jpg'],
   },
 };

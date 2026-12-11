@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 import styled, { keyframes, css } from 'styled-components';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { localeList } from '@/i18n';
 
 /* ── Animations ── */
 const fadeIn = keyframes`
@@ -158,80 +157,6 @@ const LabelIcon = styled.span`
   font-size: 1rem;
 `;
 
-/* ── Language Options ── */
-const LanguageGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
-`;
-
-const LangOption = styled.button`
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1.1rem 0.5rem;
-  border-radius: 16px;
-  border: 2px solid transparent;
-  background: ${({ theme }) => theme.colors.bgSecondary};
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow: hidden;
-
-  ${({ $active, theme }) =>
-    $active &&
-    css`
-      border-color: ${theme.colors.accent};
-      background: ${theme.colors.accentGlow};
-      box-shadow: 0 4px 20px ${theme.colors.accentGlow}, 0 0 0 1px ${theme.colors.accent}33;
-    `}
-
-  &:not([disabled]):hover {
-    border-color: ${({ theme }) => theme.colors.accent}88;
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-  }
-
-  &:active {
-    transform: translateY(-1px);
-  }
-`;
-
-const LangCheck = styled.div`
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: ${({ theme }) => theme.colors.accent};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.6rem;
-  color: #fff;
-  opacity: ${({ $active }) => ($active ? 1 : 0)};
-  transform: scale(${({ $active }) => ($active ? 1 : 0.5)});
-  transition: all 0.2s ease;
-`;
-
-const LangFlag = styled.img`
-  width: 32px;
-  height: 24px;
-  object-fit: cover;
-  border-radius: 4px;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
-`;
-
-const LangName = styled.span`
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: ${({ $active, theme }) =>
-    $active ? theme.colors.accent : theme.colors.text};
-  transition: color 0.2s ease;
-`;
-
 /* ── Theme Options ── */
 const ThemeToggleRow = styled.div`
   display: grid;
@@ -357,9 +282,8 @@ const Arrow = styled.span`
 
 export default function PreferencesPopup() {
   const { isDark, toggleTheme } = useTheme();
-  const { locale, setLocale, t } = useLanguage();
+  const { t } = useLanguage();
   const [show, setShow] = useState(false);
-  const [selectedLang, setSelectedLang] = useState(locale);
   const [selectedDark, setSelectedDark] = useState(isDark);
 
   useEffect(() => {
@@ -382,12 +306,10 @@ export default function PreferencesPopup() {
   }, []);
 
   useEffect(() => {
-    setSelectedLang(locale);
     setSelectedDark(isDark);
-  }, [locale, isDark]);
+  }, [isDark]);
 
   const handleContinue = () => {
-    setLocale(selectedLang);
     if (selectedDark !== isDark) {
       toggleTheme();
     }
@@ -410,26 +332,6 @@ export default function PreferencesPopup() {
         </ModalHeader>
 
         <ModalBody>
-          <Section>
-            <Label>
-              <LabelIcon>🌐</LabelIcon>
-              {t('preferences.language')}
-            </Label>
-            <LanguageGrid>
-              {localeList.map((l) => (
-                <LangOption
-                  key={l.code}
-                  $active={selectedLang === l.code}
-                  onClick={() => setSelectedLang(l.code)}
-                >
-                  <LangCheck $active={selectedLang === l.code}>✓</LangCheck>
-                  <LangFlag src={l.flag} alt={l.name} />
-                  <LangName $active={selectedLang === l.code}>{l.name}</LangName>
-                </LangOption>
-              ))}
-            </LanguageGrid>
-          </Section>
-
           <Section>
             <Label>
               <LabelIcon>🎨</LabelIcon>

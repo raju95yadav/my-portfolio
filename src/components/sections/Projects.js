@@ -799,7 +799,7 @@ export default function Projects() {
                             fill
                             sizes="(max-width: 767px) 94vw, (max-width: 959px) 720px, 550px"
                             style={{ objectFit: 'cover', objectPosition: 'top center' }}
-                            priority={index === 0}
+                            loading="lazy"
                             unoptimized={true}
                           />
                         </ProjectImageWrapper>

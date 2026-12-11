@@ -200,6 +200,8 @@ const CertPreviewBtn = styled.button`
   img {
     max-height: 360px;
     width: auto;
+    height: auto;
+    aspect-ratio: 707 / 1024;
     object-fit: contain;
   }
 `;
@@ -450,6 +452,10 @@ export default function Experience() {
             <img
               src={exp.certificateImage}
               alt="Internship completion certificate issued by NIT Jamshedpur to Raju Kumar"
+              width={707}
+              height={1024}
+              loading="lazy"
+              decoding="async"
             />
             <PreviewBadge>
               <FiEye size={13} />
@@ -495,6 +501,10 @@ export default function Experience() {
               <img
                 src={exp.certificateImage}
                 alt="Full-size NIT Jamshedpur internship certificate for Raju Kumar"
+                width={707}
+                height={1024}
+                loading="lazy"
+                decoding="async"
               />
             </ModalBody>
             <ModalFooter>

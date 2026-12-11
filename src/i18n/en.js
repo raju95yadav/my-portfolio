@@ -97,12 +97,14 @@ export const en = {
     viewAdmin: 'Admin Portal',
     viewGithub: 'GitHub',
     viewDetails: 'Internship Details',
+    viewArchitecture: 'Architecture',
+    viewDocs: 'GitHub / Docs',
     items: [
       {
         title: 'TalkSphere',
         subtitle: 'AI Chat & Social Communication Platform',
         description:
-          'A full-stack communication app with real-time Socket.io messaging, WebRTC P2P voice/video calls, Cloudinary media sharing, WaveSurfer.js audio waveforms, and a Google Gemini AI assistant.',
+          'Full-stack real-time communication platform engineered with Socket.io event-driven messaging, WebRTC peer-to-peer audio/video streaming (<150ms signaling latency), automated Cloudinary media compression, WaveSurfer.js audio visualization, and a context-aware Google Gemini AI assistant.',
         image: '/projects/talk-sphere.png',
         link: 'https://talk-sphere-pi.vercel.app/',
       },
@@ -110,7 +112,7 @@ export const en = {
         title: 'Glam-Beauty',
         subtitle: 'Full-Stack Enterprise E-Commerce Platform',
         description:
-          'A dual-portal cosmetics e-commerce platform with customer storefront and super admin panel, JWT RBAC, Razorpay checkout, inventory alerts, and Recharts analytics.',
+          'Dual-portal cosmetics e-commerce system featuring a customer storefront and JWT RBAC-protected Super Admin panel. Built with idempotent Razorpay webhook payment verification, MongoDB aggregation pipelines for real-time Recharts sales analytics, and automated low-stock inventory alerts.',
         image: '/projects/glam-beauty.png',
         link: 'https://beauty-glam-five.vercel.app',
       },
@@ -118,7 +120,7 @@ export const en = {
         title: 'MedLedger EHR',
         subtitle: 'NIT Jamshedpur Blockchain Research',
         description:
-          'Decentralized smart-contract access control for sensitive Electronic Health Records (EHR) using client-side AES-256-CBC encryption and IPFS CIDs, developed during NIT Jamshedpur Summer Internship.',
+          'Decentralized smart-contract access control architecture for Electronic Health Records (EHR), developed during my NIT Jamshedpur CSE Summer Internship. Combines client-side AES-256-CBC encryption with off-chain IPFS Content Identifiers (CIDs) and on-chain Hyperledger Fabric multi-clearance permission policies.',
         image: '/projects/healthcare-blockchain.jpg',
         link: '#experience',
       },

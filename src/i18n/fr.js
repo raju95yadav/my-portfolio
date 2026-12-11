@@ -97,6 +97,8 @@ export const fr = {
     viewAdmin: 'Portail Admin',
     viewGithub: 'GitHub',
     viewDetails: 'Détails du Stage',
+    viewArchitecture: 'Architecture',
+    viewDocs: 'GitHub / Docs',
     items: [
       {
         title: 'TalkSphere',

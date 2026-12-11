@@ -93,6 +93,8 @@ export const ar = {
     viewAdmin: 'لوحة الإدارة',
     viewGithub: 'GitHub',
     viewDetails: 'تفاصيل التدريب',
+    viewArchitecture: 'البنية المعمارية',
+    viewDocs: 'GitHub / الوثائق',
     items: [
       {
         title: 'TalkSphere',

@@ -5,7 +5,17 @@ import styled from 'styled-components';
 import Image from 'next/image';
 import { useLanguage } from '@/context/LanguageContext';
 import { projects } from '@/data/projects';
-import { FiArrowUpRight, FiGithub, FiShield, FiExternalLink } from 'react-icons/fi';
+import ProjectCaseStudyModal from '@/components/ProjectCaseStudyModal';
+import {
+  FiArrowUpRight,
+  FiGithub,
+  FiShield,
+  FiExternalLink,
+  FiLayers,
+  FiCopy,
+  FiCheck,
+  FiKey,
+} from 'react-icons/fi';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -224,7 +234,7 @@ const ProjectCardFrame = styled.div`
   }
 
   @media (min-width: 960px) {
-    max-width: 980px;
+    max-width: 1020px;
   }
 `;
 
@@ -273,9 +283,9 @@ const CardBody = styled.div`
 
   @media (min-width: 960px) {
     display: grid;
-    grid-template-columns: 1.12fr 0.88fr;
-    min-height: 390px;
-    max-height: min(465px, calc(100dvh - 11.5rem));
+    grid-template-columns: 1.06fr 0.94fr;
+    min-height: 410px;
+    max-height: min(530px, calc(100dvh - 10rem));
   }
 `;
 
@@ -334,23 +344,23 @@ const ProjectInfo = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.75rem;
-  padding: 1.25rem;
+  gap: 0.62rem;
+  padding: 1.15rem;
   min-width: 0;
   direction: ${({ $isRTL }) => ($isRTL ? 'rtl' : 'ltr')};
   background: ${({ theme }) => theme.colors.surface};
 
   @media (min-width: 640px) {
-    padding: 1.5rem 1.75rem;
+    padding: 1.35rem 1.65rem;
   }
 
   @media (min-width: 768px) and (max-width: 959px) {
-    padding: 1.15rem 1.5rem 1.35rem;
-    gap: 0.55rem;
+    padding: 1.1rem 1.45rem 1.25rem;
+    gap: 0.5rem;
   }
 
   @media (min-width: 960px) {
-    padding: 1.75rem 1.85rem;
+    padding: 1.4rem 1.65rem;
     overflow-y: auto;
   }
 `;
@@ -403,11 +413,90 @@ const TechPill = styled.span`
   color: ${({ theme }) => theme.colors.text};
 `;
 
+const QuickAccessBox = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  width: 100%;
+  min-width: 0;
+  background: ${({ theme }) =>
+    theme.name === 'dark' ? 'rgba(15, 23, 42, 0.75)' : 'rgba(16, 185, 129, 0.06)'};
+  border: 1px solid
+    ${({ theme }) =>
+      theme.name === 'dark' ? 'rgba(52, 211, 153, 0.22)' : 'rgba(16, 185, 129, 0.28)'};
+`;
+
+const QuickAccessTitle = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: ${({ theme }) => theme.colors.accent};
+`;
+
+const CredentialItem = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  flex-wrap: wrap;
+`;
+
+const CredentialText = styled.span`
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  word-break: break-word;
+  min-width: 0;
+
+  strong {
+    color: ${({ theme }) => theme.colors.text};
+    font-weight: 700;
+  }
+`;
+
+const CopyCredButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.5rem;
+  border-radius: 6px;
+  flex-shrink: 0;
+  background: ${({ $copied, theme }) =>
+    $copied
+      ? 'rgba(16, 185, 129, 0.18)'
+      : theme.name === 'dark'
+        ? 'rgba(255, 255, 255, 0.06)'
+        : 'rgba(15, 23, 42, 0.06)'};
+  border: 1px solid
+    ${({ $copied, theme }) =>
+      $copied ? theme.colors.accent : theme.colors.border};
+  color: ${({ $copied, theme }) =>
+    $copied ? theme.colors.accent : theme.colors.textSecondary};
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.65rem;
+  font-weight: 600;
+  transition: border-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.accent};
+    color: ${({ theme }) => theme.colors.accent};
+  }
+`;
+
 const ActionsRow = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem;
-  margin-top: 0.25rem;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
   width: 100%;
 
   @media (max-width: 479px) {
@@ -419,14 +508,14 @@ const PrimaryLink = styled.a`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0.65rem 1.15rem;
-  min-height: 40px;
+  gap: 0.4rem;
+  padding: 0.6rem 1.05rem;
+  min-height: 38px;
   border-radius: ${({ theme }) => theme.radii.full};
   background: ${({ theme }) => theme.colors.gradient};
   color: #ffffff;
   font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -442,15 +531,15 @@ const SecondaryLink = styled.a`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0.65rem 1.05rem;
-  min-height: 40px;
+  gap: 0.4rem;
+  padding: 0.6rem 0.95rem;
+  min-height: 38px;
   border-radius: ${({ theme }) => theme.radii.full};
   background: ${({ theme }) => theme.colors.glass};
   border: 1px solid ${({ theme }) => theme.colors.border};
   color: ${({ theme }) => theme.colors.text};
   font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -459,6 +548,33 @@ const SecondaryLink = styled.a`
   &:hover {
     border-color: ${({ theme }) => theme.colors.accent};
     color: ${({ theme }) => theme.colors.accent};
+  }
+`;
+
+const ActionButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.95rem;
+  min-height: 38px;
+  border-radius: ${({ theme }) => theme.radii.full};
+  background: ${({ theme }) =>
+    theme.name === 'dark' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(16, 185, 129, 0.08)'};
+  border: 1px solid
+    ${({ theme }) =>
+      theme.name === 'dark' ? 'rgba(52, 211, 153, 0.35)' : 'rgba(16, 185, 129, 0.35)'};
+  color: ${({ theme }) => theme.colors.accent};
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.accent};
+    transform: translateY(-2px);
   }
 `;
 
@@ -472,6 +588,20 @@ export default function Projects() {
   const cursorRef = useRef(null);
 
   const [sectionHeight, setSectionHeight] = useState('auto');
+  const [activeCaseStudy, setActiveCaseStudy] = useState(null);
+  const [copiedKey, setCopiedKey] = useState(null);
+
+  const handleCopyCredential = async (key, text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => {
+        setCopiedKey((prev) => (prev === key ? null : prev));
+      }, 1800);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
 
   useEffect(() => {
     const updateHeight = () => {
@@ -689,6 +819,37 @@ export default function Projects() {
                           ))}
                         </TechRow>
 
+                        {Array.isArray(project.demoCredentials) && project.demoCredentials.length > 0 && (
+                          <QuickAccessBox>
+                            <QuickAccessTitle>
+                              <FiKey size={11} />
+                              Recruiter Quick-Access
+                            </QuickAccessTitle>
+                            {project.demoCredentials.map((cred) => {
+                              const credKey = `${project.id}-${cred.label}`;
+                              const isCopied = copiedKey === credKey;
+                              return (
+                                <CredentialItem key={credKey}>
+                                  <CredentialText>
+                                    <strong>{cred.label}:</strong> {cred.email} / {cred.password}
+                                  </CredentialText>
+                                  <CopyCredButton
+                                    type="button"
+                                    $copied={isCopied}
+                                    aria-label={`Copy ${cred.label} credentials`}
+                                    onClick={() =>
+                                      handleCopyCredential(credKey, `${cred.email} / ${cred.password}`)
+                                    }
+                                  >
+                                    {isCopied ? <FiCheck size={11} /> : <FiCopy size={11} />}
+                                    {isCopied ? 'Copied' : 'Copy'}
+                                  </CopyCredButton>
+                                </CredentialItem>
+                              );
+                            })}
+                          </QuickAccessBox>
+                        )}
+
                         <ActionsRow>
                           {project.internalAnchor ? (
                             <PrimaryLink
@@ -726,6 +887,14 @@ export default function Projects() {
                             </SecondaryLink>
                           )}
 
+                          <ActionButton
+                            type="button"
+                            onClick={() => setActiveCaseStudy(project)}
+                          >
+                            <FiLayers size={14} />
+                            {t('projects.viewArchitecture') || 'Architecture'}
+                          </ActionButton>
+
                           {project.github && (
                             <SecondaryLink
                               href={project.github}
@@ -734,6 +903,18 @@ export default function Projects() {
                             >
                               <FiGithub size={14} />
                               {t('projects.viewGithub')}
+                            </SecondaryLink>
+                          )}
+
+                          {project.docsLink && (
+                            <SecondaryLink
+                              href={project.docsLink}
+                              {...(project.docsLink.startsWith('#')
+                                ? {}
+                                : { target: '_blank', rel: 'noopener noreferrer' })}
+                            >
+                              <FiGithub size={14} />
+                              {t('projects.viewDocs') || 'GitHub / Docs'}
                             </SecondaryLink>
                           )}
                         </ActionsRow>
@@ -750,6 +931,12 @@ export default function Projects() {
           <ProgressBar ref={progressBarRef} />
         </ProgressBarWrapper>
       </StickyContainer>
+
+      <ProjectCaseStudyModal
+        project={activeCaseStudy}
+        isOpen={Boolean(activeCaseStudy)}
+        onClose={() => setActiveCaseStudy(null)}
+      />
     </ProjectsSection>
   );
 }

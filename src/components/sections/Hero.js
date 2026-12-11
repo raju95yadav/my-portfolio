@@ -611,18 +611,18 @@ const SkillBarsContainer = styled.div`
   position: absolute;
   top: 0;
   bottom: 0;
-  inset-inline-start: auto;
-  inset-inline-end: 5%;
+  inset-inline-start: calc(47% + 98px);
+  inset-inline-end: auto;
   pointer-events: none;
   z-index: 5;
   display: flex;
   flex-wrap: wrap;
   align-content: center;
-  gap: 0.9rem;
-  width: 42%;
+  gap: 0.85rem;
+  width: 400px;
   justify-content: flex-start;
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
+  @media (max-width: 1023px) {
     width: 92%;
     inset-inline-end: 4%;
     inset-inline-start: 4%;
@@ -831,7 +831,12 @@ export default function Hero() {
           tl.to(
             avatarColumnRef.current,
             {
-              x: () => (isRTL ? window.innerWidth * 0.25 : -window.innerWidth * 0.25),
+              x: () => {
+                const containerW =
+                  avatarColumnRef.current?.parentElement?.clientWidth ||
+                  Math.min(window.innerWidth, 1300);
+                return isRTL ? containerW * 0.28 : -containerW * 0.28;
+              },
               duration: 0.9,
               ease: 'power1.inOut',
             },

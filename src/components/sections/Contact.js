@@ -3,7 +3,9 @@ import { useState, useRef, useEffect } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { useLanguage } from '@/context/LanguageContext';
 import { profile } from '@/data/profile';
+import GitHubActivityCard from '@/components/GitHubActivityCard';
 import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import { FiCalendar, FiArrowUpRight, FiMail, FiLoader } from 'react-icons/fi';
 
 const NoiseOverlay = styled.div`
   position: absolute;
@@ -274,6 +276,81 @@ const CopyHint = styled.span`
   ${InfoCard}:hover & {
     opacity: 1;
   }
+`;
+
+const MailtoPill = styled.a`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 10px;
+  font-weight: 600;
+  color: ${({ theme }) => theme.colors.accent};
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: ${({ theme }) => theme.colors.accent};
+  }
+`;
+
+const CalendlyCta = styled.a`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 15px 18px;
+  margin-bottom: 28px;
+  border-radius: 16px;
+  background: ${({ theme }) => theme.colors.gradient};
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 12px 28px ${({ theme }) => theme.colors.accentGlow};
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 34px ${({ theme }) => theme.colors.accentGlow};
+  }
+`;
+
+const CalendlyLeft = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+`;
+
+const CalendlyIconBox = styled.div`
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+`;
+
+const CalendlyTitle = styled.div`
+  font-family: ${({ theme }) => theme.fonts.heading};
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+`;
+
+const CalendlySub = styled.div`
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 10.5px;
+  opacity: 0.9;
+  margin-top: 2px;
 `;
 
 const SocialsLabel = styled.div`
@@ -554,9 +631,18 @@ const FormFootnote = styled.div`
   }
 `;
 
+const spin = keyframes`
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+`;
+
+const SpinnerIcon = styled(FiLoader)`
+  animation: ${spin} 0.9s linear infinite;
+`;
+
 const scaleIn = keyframes`
-  from { transform: scale(0); }
-  to { transform: scale(1); }
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
 `;
 
 const SuccessOverlay = styled.div`
@@ -569,12 +655,10 @@ const SuccessOverlay = styled.div`
   align-items: center;
   justify-content: center;
   gap: 14px;
-  opacity: ${({ $show }) => ($show ? 1 : 0)};
-  pointer-events: ${({ $show }) => ($show ? 'all' : 'none')};
-  transition: opacity 0.35s ease;
   z-index: 10;
   padding: 24px;
   text-align: center;
+  animation: ${scaleIn} 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 `;
 
 const SuccessIcon = styled.div`
@@ -588,7 +672,6 @@ const SuccessIcon = styled.div`
   justify-content: center;
   font-size: 28px;
   color: #10b981;
-  animation: ${({ $show }) => ($show ? scaleIn : 'none')} 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 `;
 
 const SuccessTitle = styled.div`
@@ -622,6 +705,20 @@ const RetryBtn = styled.button`
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+
+  &:hover {
+    background: rgba(16, 185, 129, 0.24);
+  }
+`;
+
+const ErrorRetryBtn = styled(RetryBtn)`
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #f87171;
+
+  &:hover {
+    background: rgba(239, 68, 68, 0.24);
+  }
 `;
 
 export default function Contact() {
@@ -635,7 +732,8 @@ export default function Contact() {
   const [message, setMessage] = useState('');
   const [selectedChip, setSelectedChip] = useState(null);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('idle'); // idle, sending, success, mailto, error
+  const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error'
+  const [successNote, setSuccessNote] = useState('');
   const [submitError, setSubmitError] = useState('');
   const [copiedField, setCopiedField] = useState(null);
 
@@ -672,6 +770,8 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (status === 'submitting') return;
+
     const newErrors = {};
     if (!name.trim()) newErrors.name = true;
     if (!email.trim()) newErrors.email = true;
@@ -684,7 +784,8 @@ export default function Contact() {
     }
 
     const chosenTopic = selectedChip || topics[0] || 'Full-Stack / Frontend Role';
-    setStatus('sending');
+    setStatus('submitting');
+    setSuccessNote('');
     setSubmitError('');
 
     try {
@@ -703,29 +804,30 @@ export default function Contact() {
       const data = await res.json();
 
       if (res.ok && data.success) {
+        setSuccessNote(t('contact.successSub'));
         setStatus('success');
-        setTimeout(() => {
-          setStatus('idle');
-          setName('');
-          setEmail('');
-          setOrganization('');
-          setMessage('');
-          setSelectedChip(null);
-        }, 4000);
       } else if (data.code === 'SMTP_NOT_CONFIGURED') {
         openMailtoDraft(chosenTopic);
-        setStatus('mailto');
-        setTimeout(() => {
-          setStatus('idle');
-        }, 4500);
+        setSuccessNote(t('contact.mailtoFallbackSub'));
+        setStatus('success');
       } else {
-        setStatus('error');
         setSubmitError(data.error || t('contact.errorSub'));
+        setStatus('error');
       }
     } catch {
-      openMailtoDraft(chosenTopic);
-      setStatus('mailto');
+      setSubmitError(t('contact.errorSub'));
+      setStatus('error');
     }
+  };
+
+  const handleResetSuccess = () => {
+    setStatus('idle');
+    setSuccessNote('');
+    setName('');
+    setEmail('');
+    setOrganization('');
+    setMessage('');
+    setSelectedChip(null);
   };
 
   const copyValue = (value, field) => {
@@ -756,6 +858,8 @@ export default function Contact() {
 
         <SectionSub $visible={visible}>{t('contact.subtitle')}</SectionSub>
 
+        <GitHubActivityCard username="raju95yadav" visible={visible} />
+
         <ContactLayout>
           <LeftPanel $visible={visible}>
             <StatusBadge>
@@ -783,6 +887,14 @@ export default function Contact() {
                       profile.email
                     )}
                     {copiedField !== 'email' && <CopyHint>{t('contact.copyHint')}</CopyHint>}
+                    <MailtoPill
+                      href={`mailto:${profile.email}`}
+                      onClick={(e) => e.stopPropagation()}
+                      aria-label={`Send email directly to ${profile.email}`}
+                    >
+                      <FiMail size={10} />
+                      <span>Mail</span>
+                    </MailtoPill>
                   </InfoCardValue>
                 </InfoCardContent>
               </InfoCard>
@@ -828,6 +940,25 @@ export default function Contact() {
               </InfoCard>
             </ContactInfoCards>
 
+            {/* Replace href with your live Calendly scheduling link */}
+            <CalendlyCta
+              id="calendly-link"
+              href="https://calendly.com/your-username/15min"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <CalendlyLeft>
+                <CalendlyIconBox aria-hidden="true">
+                  <FiCalendar size={18} />
+                </CalendlyIconBox>
+                <div>
+                  <CalendlyTitle>Schedule a 15-Min Intro Call</CalendlyTitle>
+                  <CalendlySub>Skip the form • Book a quick screening slot</CalendlySub>
+                </div>
+              </CalendlyLeft>
+              <FiArrowUpRight size={18} style={{ flexShrink: 0 }} />
+            </CalendlyCta>
+
             <SocialsLabel>{t('contact.findMeOn')}</SocialsLabel>
             <SocialsRow>
               <SocialBtn
@@ -852,25 +983,27 @@ export default function Contact() {
           </LeftPanel>
 
           <FormPanel onSubmit={handleSubmit} $visible={visible}>
-            <SuccessOverlay $show={status === 'success' || status === 'mailto'}>
-              <SuccessIcon $show={status === 'success' || status === 'mailto'}>✓</SuccessIcon>
-              <SuccessTitle>{t('contact.successTitle')}</SuccessTitle>
-              <SuccessSub>
-                {status === 'mailto' ? t('contact.mailtoFallbackSub') : t('contact.successSub')}
-              </SuccessSub>
-              <RetryBtn type="button" onClick={() => setStatus('idle')}>
-                Done
-              </RetryBtn>
-            </SuccessOverlay>
+            {status === 'success' && (
+              <SuccessOverlay role="status" aria-live="polite">
+                <SuccessIcon>✓</SuccessIcon>
+                <SuccessTitle>{t('contact.successTitle')}</SuccessTitle>
+                <SuccessSub>{successNote || t('contact.successSub')}</SuccessSub>
+                <RetryBtn type="button" onClick={handleResetSuccess}>
+                  Done
+                </RetryBtn>
+              </SuccessOverlay>
+            )}
 
-            <ErrorOverlay $show={status === 'error'}>
-              <ErrorIcon $show={status === 'error'}>✕</ErrorIcon>
-              <SuccessTitle>{t('contact.errorTitle')}</SuccessTitle>
-              <SuccessSub>{submitError || t('contact.errorSub')}</SuccessSub>
-              <RetryBtn type="button" onClick={() => setStatus('idle')}>
-                {t('contact.tryAgain')}
-              </RetryBtn>
-            </ErrorOverlay>
+            {status === 'error' && (
+              <ErrorOverlay role="alert">
+                <ErrorIcon>✕</ErrorIcon>
+                <SuccessTitle>{t('contact.errorTitle')}</SuccessTitle>
+                <SuccessSub>{submitError || t('contact.errorSub')}</SuccessSub>
+                <ErrorRetryBtn type="button" onClick={() => setStatus('idle')}>
+                  {t('contact.tryAgain')}
+                </ErrorRetryBtn>
+              </ErrorOverlay>
+            )}
 
             <FormHeader>
               <FormTitle>{t('contact.formTitle')}</FormTitle>
@@ -940,13 +1073,17 @@ export default function Contact() {
               </FieldGroup>
             </FormGrid>
 
-            <SubmitBtn type="submit" disabled={status === 'sending'}>
+            <SubmitBtn type="submit" disabled={status === 'submitting'}>
               <SubmitBtnInner $isRTL={isRTL}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="22" y1="2" x2="11" y2="13"></line>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                </svg>
-                {status === 'sending' ? t('contact.sending') : t('contact.send')}
+                {status === 'submitting' ? (
+                  <SpinnerIcon aria-hidden="true" />
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                  </svg>
+                )}
+                {status === 'submitting' ? t('contact.sending') : t('contact.send')}
               </SubmitBtnInner>
             </SubmitBtn>
 

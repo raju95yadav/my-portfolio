@@ -18,11 +18,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 /* ── Animations ── */
-const pulse = keyframes`
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(0.98); }
-`;
-
 const gradientShift = keyframes`
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
@@ -190,14 +185,6 @@ const Greeting = styled.div`
   opacity: 0;
   animation: ${slideUp} 0.7s ease forwards;
   animation-delay: 0.2s;
-`;
-
-const StatusDot = styled.span`
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #10B981;
-  animation: ${pulse} 2s ease-in-out infinite;
 `;
 
 const NameWrapper = styled.h1`
@@ -585,8 +572,8 @@ const BadgeIconWrap = styled.span`
   color: ${({ $color }) => $color};
 `;
 
-/* ── Skill watermark & exploded skill bars ── */
-const SkillTitle = styled.h3`
+/* ── Skill watermark & minimal tech badges ── */
+const SkillTitle = styled.div`
   position: absolute;
   top: 50%;
   left: 50%;
@@ -642,9 +629,13 @@ const SkillBarWrapper = styled.div`
   display: flex;
   align-items: center;
   border-radius: ${({ theme }) => theme.radii.full};
-  background: ${({ theme }) => theme.colors.surface};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  font-size: 0.8rem;
+  background: ${({ theme }) =>
+    theme.name === 'dark' ? 'rgba(15, 23, 42, 0.85)' : theme.colors.surface};
+  backdrop-filter: blur(10px);
+  border: 1px solid
+    ${({ theme }) =>
+      theme.name === 'dark' ? 'rgba(255, 255, 255, 0.1)' : theme.colors.border};
+  font-size: 0.82rem;
   font-weight: 600;
   box-shadow: ${({ theme }) => theme.colors.shadowLg};
   overflow: hidden;
@@ -657,33 +648,14 @@ const SkillBarWrapper = styled.div`
   transform: translateZ(0);
 `;
 
-const SkillFill = styled.div`
-  position: absolute;
-  inset-inline-start: 0;
-  top: 0;
-  height: 100%;
-  width: 0%;
-  background: ${({ $color }) => $color};
-  opacity: 0.16;
-  z-index: 0;
-`;
-
 const BadgeContent = styled.div`
   position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
-  padding: 0.5rem 0.95rem;
-  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  gap: 0.55rem;
   width: 100%;
-`;
-
-const SkillPercent = styled.span`
-  margin-inline-start: auto;
-  opacity: 0;
-  font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: 0.72rem;
-  color: ${({ $color }) => $color};
 `;
 
 const ScrollIndicator = styled.div`
@@ -931,25 +903,6 @@ export default function Hero() {
               },
               impactTime
             );
-
-            tl.to(
-              skillBar.querySelector('.skill-fill'),
-              {
-                width: (i, el) => el.getAttribute('data-percent'),
-                duration: 0.32,
-                ease: 'power2.out',
-              },
-              impactTime + 0.08
-            );
-
-            tl.to(
-              skillBar.querySelector('.skill-percent'),
-              {
-                opacity: 1,
-                duration: 0.2,
-              },
-              impactTime + 0.14
-            );
           }
         });
       }
@@ -1116,7 +1069,7 @@ export default function Hero() {
       </BgLayer>
 
       <HeroContainer>
-        <SkillTitle className="skill-title">
+        <SkillTitle className="skill-title" aria-hidden="true">
           <span>{titleFirst}</span>
           <br />
           <span>{titleSecond}</span>
@@ -1124,7 +1077,6 @@ export default function Hero() {
 
         <TextColumn ref={textColumnRef}>
           <Greeting>
-            <StatusDot />
             {t('hero.greeting')}
           </Greeting>
 
@@ -1345,15 +1297,11 @@ export default function Hero() {
             const IconComponent = badge.icon;
             return (
               <SkillBarWrapper key={`skill-${badge.name}`} className="skill-bar-wrapper">
-                <SkillFill className="skill-fill" $color={badge.color} data-percent={badge.percent} />
                 <BadgeContent>
                   <BadgeIconWrap $color={badge.color}>
                     <IconComponent aria-hidden="true" />
                   </BadgeIconWrap>
-                  {badge.name}
-                  <SkillPercent className="skill-percent" $color={badge.color}>
-                    {badge.percent}
-                  </SkillPercent>
+                  <span>{badge.name}</span>
                 </BadgeContent>
               </SkillBarWrapper>
             );

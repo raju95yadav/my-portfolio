@@ -212,6 +212,13 @@ const TechTag = styled.span`
   font-weight: 500;
   border-radius: ${({ theme }) => theme.radii.md};
   border: 1px solid ${({ theme }) => theme.colors.border};
+  transition: border-color 0.25s ease, transform 0.25s ease, color 0.25s ease;
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.accent}66;
+    color: ${({ theme }) => theme.colors.text};
+    transform: translateY(-2px);
+  }
 `;
 
 const FrontendGraphic = styled.div`
@@ -267,44 +274,81 @@ const BackendGraphic = styled.div`
   width: 100%;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.25rem 0;
-  opacity: 0.72;
-  transition: opacity 0.5s ease;
+  justify-content: center;
   z-index: 10;
+`;
 
-  @media (min-width: 1024px) {
-    gap: 0.85rem;
-    padding: 0.5rem 0;
-  }
+const ApiSnippetCard = styled.div`
+  width: 100%;
+  min-width: 0;
+  border-radius: 0.85rem;
+  background: ${({ theme }) =>
+    theme.name === 'dark' ? 'rgba(10, 15, 28, 0.85)' : 'rgba(15, 23, 42, 0.94)'};
+  border: 1px solid rgba(52, 211, 153, 0.22);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  transition: border-color 0.3s ease;
 
   ${BentoCardWrapper}:hover & {
-    opacity: 1;
+    border-color: rgba(52, 211, 153, 0.45);
   }
 `;
 
-const BackendNodeBar = styled.div`
-  width: 100%;
-  max-width: 100%;
-  padding: 0.6rem 0.75rem;
-  border-radius: 0.5rem;
-  background: rgba(30, 41, 59, 0.5);
-  border: 1px solid rgba(16, 185, 129, 0.25);
+const ApiSnippetHeader = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  background: rgba(15, 23, 42, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.7rem;
+  color: #cbd5e1;
   min-width: 0;
+`;
 
-  @media (min-width: 640px) {
-    max-width: 300px;
+const ApiEndpoint = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+const ApiStatusBadge = styled.span`
+  padding: 0.14rem 0.5rem;
+  border-radius: 9999px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #34d399;
+  font-size: 0.65rem;
+  font-weight: 700;
+  flex-shrink: 0;
+`;
+
+const ApiSnippetPre = styled.pre`
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: clamp(0.68rem, 0.95vw, 0.76rem);
+  line-height: 1.55;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+
+  .key {
+    color: #38bdf8;
   }
-
-  @media (min-width: 1024px) {
-    max-width: 240px;
-    padding: 0.65rem 0.75rem;
+  .str {
+    color: #34d399;
+  }
+  .punct {
+    color: #64748b;
   }
 `;
 
@@ -545,14 +589,34 @@ export default function Skills() {
           </CardTextColumn>
 
           <BackendGraphic>
-            {[1, 2, 3].map((node) => (
-              <BackendNodeBar key={node}>
-                <FiTerminal size={14} color="#10b981" style={{ flexShrink: 0 }} />
-                <div style={{ height: '6px', width: '100%', background: '#334155', borderRadius: '9999px', overflow: 'hidden' }}>
-                  <div style={{ height: '100%', background: '#10b981', borderRadius: '9999px', width: `${(node / 3) * 100}%` }} />
-                </div>
-              </BackendNodeBar>
-            ))}
+            <ApiSnippetCard>
+              <ApiSnippetHeader>
+                <ApiEndpoint>
+                  <FiTerminal size={13} color="#34D399" style={{ flexShrink: 0 }} />
+                  <span>GET /api/v1/auth/session</span>
+                </ApiEndpoint>
+                <ApiStatusBadge>200 OK</ApiStatusBadge>
+              </ApiSnippetHeader>
+              <ApiSnippetPre>
+                <span className="punct">{'{'}</span>
+                {'\n  '}
+                <span className="key">&quot;auth&quot;</span>
+                <span className="punct">: </span>
+                <span className="str">&quot;JWT + RBAC Verified&quot;</span>
+                <span className="punct">,</span>
+                {'\n  '}
+                <span className="key">&quot;database&quot;</span>
+                <span className="punct">: </span>
+                <span className="str">&quot;MongoDB Aggregation&quot;</span>
+                <span className="punct">,</span>
+                {'\n  '}
+                <span className="key">&quot;runtime&quot;</span>
+                <span className="punct">: </span>
+                <span className="str">&quot;Node.js / Express&quot;</span>
+                {'\n'}
+                <span className="punct">{'}'}</span>
+              </ApiSnippetPre>
+            </ApiSnippetCard>
           </BackendGraphic>
 
           <TechTags>

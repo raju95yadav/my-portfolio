@@ -174,15 +174,19 @@ const TextColumn = styled.div`
 const Greeting = styled.div`
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 500;
   color: ${({ theme }) => theme.colors.accent};
   margin-bottom: 1.25rem;
-  padding: 0.4rem 1rem;
+  padding: 0.38rem 0.95rem;
   border-radius: ${({ theme }) => theme.radii.full};
-  background: ${({ theme }) => theme.colors.accentGlow};
-  border: 1px solid ${({ theme }) => theme.colors.accent}33;
+  background: ${({ theme }) =>
+    theme.name === 'dark' ? 'rgba(16, 185, 129, 0.08)' : 'rgba(16, 185, 129, 0.1)'};
+  border: 1px solid
+    ${({ theme }) =>
+      theme.name === 'dark' ? 'rgba(52, 211, 153, 0.22)' : 'rgba(16, 185, 129, 0.25)'};
   opacity: 0;
   animation: ${slideUp} 0.7s ease forwards;
   animation-delay: 0.2s;
@@ -1121,7 +1125,7 @@ export default function Hero() {
         <TextColumn ref={textColumnRef}>
           <Greeting>
             <StatusDot />
-            {t('hero.greeting')} • {profile.availability}
+            {t('hero.greeting')}
           </Greeting>
 
           <NameWrapper>

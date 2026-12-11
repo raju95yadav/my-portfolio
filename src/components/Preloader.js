@@ -203,6 +203,7 @@ export default function Preloader() {
 
   useEffect(() => {
     const projectImages = [
+      '/avatar-3d.png',
       '/images/raju-avatar.jpg',
       '/projects/talk-sphere.png',
       '/projects/glam-beauty.png',

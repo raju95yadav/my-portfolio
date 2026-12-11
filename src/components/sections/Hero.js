@@ -1,6 +1,7 @@
 'use client';
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import styled, { keyframes } from 'styled-components';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { useLanguage } from '@/context/LanguageContext';
 import useIsMobile from '@/lib/useIsMobile';
 import { profile } from '@/data/profile';
@@ -20,12 +21,6 @@ gsap.registerPlugin(ScrollTrigger);
 const pulse = keyframes`
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.6; transform: scale(0.98); }
-`;
-
-const float = keyframes`
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  33% { transform: translateY(-12px) rotate(1.5deg); }
-  66% { transform: translateY(-6px) rotate(-1deg); }
 `;
 
 const gradientShift = keyframes`
@@ -72,11 +67,6 @@ const fadeIn = keyframes`
   to { opacity: 1; }
 `;
 
-const spin = keyframes`
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-`;
-
 /* ── Styled Components ── */
 const HeroSection = styled.section`
   position: relative;
@@ -86,6 +76,7 @@ const HeroSection = styled.section`
   align-items: center;
   overflow: hidden;
   padding: 6rem 0 4rem;
+  background: ${({ theme }) => (theme.name === 'dark' ? '#070B14' : theme.colors.bg)};
 
   @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
     padding: 5.5rem 0 3.5rem;
@@ -155,11 +146,11 @@ const HeroContainer = styled.div`
   margin: 0 auto;
   padding: 0 2rem;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 3.5rem;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2.5rem;
   align-items: center;
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
+  @media (max-width: 1023px) {
     grid-template-columns: 1fr;
     text-align: center;
     gap: 2.5rem;
@@ -167,12 +158,15 @@ const HeroContainer = styled.div`
 
   @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
     padding: 0 1.25rem;
-    gap: 1.5rem;
+    gap: 1.75rem;
   }
 `;
 
 const TextColumn = styled.div`
-  @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
+  grid-column: span 6 / span 6;
+
+  @media (max-width: 1023px) {
+    grid-column: span 1 / span 1;
     order: 2;
   }
 `;
@@ -398,208 +392,193 @@ const SocialIcon = styled.a`
   }
 `;
 
-/* ── Right: Interactive Portrait Column ── */
+/* ── Right: 3D Floating Character Showcase & Dual-Arc Orbs ── */
 const AvatarColumn = styled.div`
+  grid-column: span 6 / span 6;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
+  @media (max-width: 1023px) {
+    grid-column: span 1 / span 1;
     order: 1;
   }
 `;
 
-const AvatarWrapper = styled.div`
+const ShowcaseStage = styled.div`
   position: relative;
-  width: 360px;
-  height: 450px;
-  animation: ${float} 6s ease-in-out infinite;
-  transform-style: preserve-3d;
-  transition: transform 0.15s ease-out;
+  width: 100%;
+  max-width: 470px;
+  height: 550px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  perspective: 1000px;
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
-    width: 300px;
-    height: 375px;
+  @media (max-width: 1023px) {
+    max-width: 420px;
+    height: 490px;
   }
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
-    width: 240px;
-    height: 300px;
-    animation: none;
-  }
-`;
-
-const AvatarGlow = styled.div`
-  position: absolute;
-  inset: -18px;
-  border-radius: 28px;
-  background: ${({ theme }) => theme.colors.gradient};
-  opacity: 0.22;
-  filter: blur(36px);
-  animation: ${glow} 3.5s ease-in-out infinite;
-
-  @media (max-width: 768px) {
-    animation: none;
-    filter: blur(22px);
-    opacity: 0.14;
+  @media (max-width: 639px) {
+    max-width: 330px;
+    height: 355px;
   }
 `;
 
-const OrbitRing = styled.div`
+const AmbientSpotlight = styled.div`
   position: absolute;
-  inset: -34px;
-  border: 1px dashed ${({ theme }) => theme.colors.border};
-  border-radius: 50%;
-  animation: ${spin} 24s linear infinite;
+  inset: -8%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at center,
+    rgba(20, 184, 166, 0.18) 0%,
+    rgba(14, 165, 233, 0.08) 45%,
+    transparent 70%
+  );
+  pointer-events: none;
   z-index: 1;
-  opacity: 0.55;
+`;
+
+const AvatarCutoutImg = styled.img`
+  max-height: 540px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  position: relative;
+  z-index: 10;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  filter: ${({ theme }) =>
+    theme.name === 'dark'
+      ? 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.45))'
+      : 'drop-shadow(0 14px 26px rgba(15, 23, 42, 0.16))'};
+
+  @media (max-width: 1023px) {
+    max-height: 480px;
+  }
+
+  @media (max-width: 639px) {
+    max-height: 340px;
+  }
+`;
+
+const FloorShadow = styled(motion.div)`
+  width: 12rem;
+  height: 1.5rem;
+  background: ${({ theme }) =>
+    theme.name === 'dark' ? 'rgba(0, 0, 0, 0.6)' : 'rgba(15, 23, 42, 0.22)'};
+  filter: blur(24px);
+  border-radius: 9999px;
+  margin-top: -1rem;
+  position: relative;
+  z-index: 5;
   pointer-events: none;
 
-  @media (max-width: 768px) {
-    display: none;
+  @media (max-width: 639px) {
+    width: 9rem;
+    height: 1.25rem;
+    margin-top: -0.75rem;
   }
 `;
 
-const OrbitDot = styled.div`
+const OrbAnchor = styled.div`
   position: absolute;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: ${({ $color }) => $color};
+  z-index: 20;
   top: ${({ $top }) => $top};
-  inset-inline-start: ${({ $left }) => $left};
-  inset-inline-end: ${({ $right }) => $right};
-  bottom: ${({ $bottom }) => $bottom};
-  box-shadow: 0 0 14px ${({ $color }) => $color}99;
-`;
+  ${({ $side, $desktopOffset }) =>
+    $side === 'left' ? `left: ${$desktopOffset};` : `right: ${$desktopOffset};`}
+  pointer-events: auto;
 
-const PortraitCard = styled.div`
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 24px;
-  overflow: hidden;
-  border: 1px solid ${({ theme }) => theme.colors.glassBorder};
-  background: ${({ theme }) => theme.colors.surface};
-  box-shadow: ${({ theme }) => theme.colors.shadowLg};
-  z-index: 2;
-  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+  &:hover,
+  &:focus-within {
+    z-index: 40;
+  }
 
-  &:hover {
-    border-color: ${({ theme }) => theme.colors.borderHover};
-    box-shadow: 0 22px 55px ${({ theme }) => theme.colors.accentGlow};
+  @media (max-width: 639px) {
+    ${({ $side, $mobileOffset }) =>
+      $side === 'left' ? `left: ${$mobileOffset};` : `right: ${$mobileOffset};`}
   }
 `;
 
-const PortraitImg = styled.img`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  display: block;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-
-  ${PortraitCard}:hover & {
-    transform: scale(1.03);
-  }
-`;
-
-const PortraitSheen = styled.div`
+const TooltipPill = styled.span`
   position: absolute;
-  inset: 0;
-  z-index: 3;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 0.28rem 0.65rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  color: #f8fafc;
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.35s ease;
-  background: radial-gradient(
-    280px circle at var(--sheen-x, 50%) var(--sheen-y, 35%),
-    rgba(255, 255, 255, 0.16),
-    transparent 65%
-  );
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 50;
+`;
 
-  ${PortraitCard}:hover & {
+const OrbTrigger = styled.div`
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+
+  &:hover ${TooltipPill},
+  &:focus-visible ${TooltipPill} {
     opacity: 1;
+    transform: translateX(-50%) translateY(0);
   }
 `;
 
-const OrbitalBadgeCircle = styled.div`
+const OrbButton = styled(motion.div)`
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 20px rgba(20, 184, 166, 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(16, 185, 129, 0.12);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  font-size: 1.15rem;
-  animation: ${float} ${({ $speed }) => $speed || '5s'} ease-in-out infinite;
-  animation-delay: ${({ $delay }) => $delay || '0s'};
+  cursor: pointer;
+  color: ${({ $color }) => $color};
+  font-size: 1.25rem;
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
-    width: 34px;
-    height: 34px;
-    font-size: 0.9rem;
+  @media (min-width: 768px) {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.35rem;
+  }
+
+  @media (max-width: 639px) {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1rem;
   }
 `;
 
-const UniversityBadge = styled.div`
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 4;
-  padding: 0.3rem 0.65rem;
-  border-radius: ${({ theme }) => theme.radii.full};
-  background: rgba(10, 10, 26, 0.72);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #f0f0ff;
-`;
-
-const StampBadge = styled.div`
-  position: absolute;
-  bottom: -14px;
-  right: -14px;
-  width: 82px;
-  height: 82px;
-  border-radius: 50%;
-  background: ${({ theme }) => theme.colors.surface};
-  border: 2px solid ${({ theme }) => theme.colors.accent};
-  box-shadow: 0 8px 25px ${({ theme }) => theme.colors.accentGlow};
-  display: flex;
+const BadgeIconWrap = styled.span`
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  z-index: 6;
-  pointer-events: none;
-
-  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
-    width: 68px;
-    height: 68px;
-    bottom: -10px;
-    right: -10px;
-  }
-
-  svg {
-    width: 100%;
-    height: 100%;
-    animation: ${spin} 16s linear infinite;
-  }
-
-  span {
-    position: absolute;
-    font-family: ${({ theme }) => theme.fonts.mono};
-    font-size: 0.7rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    color: ${({ theme }) => theme.colors.accent};
-  }
+  font-size: 1.05rem;
+  color: ${({ $color }) => $color};
 `;
 
 /* ── Skill watermark & exploded skill bars ── */
@@ -703,10 +682,6 @@ const SkillPercent = styled.span`
   color: ${({ $color }) => $color};
 `;
 
-const BadgeEmoji = styled.span`
-  font-size: 1.05rem;
-`;
-
 const ScrollIndicator = styled.div`
   position: absolute;
   bottom: 1.5rem;
@@ -754,39 +729,60 @@ const ScrollText = styled.span`
   font-weight: 500;
 `;
 
+const ARC_ROWS_TOP = ['5%', '22%', '39%', '56%', '73%', '88%'];
+const ARC_DESKTOP_OFFSETS = ['16%', '7%', '2%', '2%', '7%', '16%'];
+const ARC_MOBILE_OFFSETS = ['24px', '12px', '8px', '8px', '12px', '24px'];
+
 export default function Hero() {
   const { t, isRTL } = useLanguage();
   const isMobile = useIsMobile();
   const canvasRef = useRef(null);
   const mouseRef = useRef({ x: 0, y: 0 });
-  const avatarRef = useRef(null);
   const heroRef = useRef(null);
   const textColumnRef = useRef(null);
   const avatarColumnRef = useRef(null);
-  const portraitBoxRef = useRef(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
-  const handlePortraitMove = (e) => {
-    if (isMobile || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    const onChange = (e) => setReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Framer Motion cursor tracking across HeroSection
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const springConfig = { stiffness: 120, damping: 20 };
+  const smoothX = useSpring(mouseX, springConfig);
+  const smoothY = useSpring(mouseY, springConfig);
+
+  // Character 3D tilt & subtle parallax toward pointer
+  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-8, 8]);
+  const rotateX = useTransform(smoothY, [-0.5, 0.5], [5, -5]);
+  const avatarParallaxX = useTransform(smoothX, [-0.5, 0.5], [-14, 14]);
+  const avatarParallaxY = useTransform(smoothY, [-0.5, 0.5], [-10, 10]);
+
+  // Reverse parallax tiers for the 12 orbiting tech orbs (3D depth opposite avatar)
+  const orbXNear = useTransform(smoothX, [-0.5, 0.5], [10, -10]);
+  const orbYNear = useTransform(smoothY, [-0.5, 0.5], [8, -8]);
+  const orbXMid = useTransform(smoothX, [-0.5, 0.5], [15, -15]);
+  const orbYMid = useTransform(smoothY, [-0.5, 0.5], [12, -12]);
+  const orbXFar = useTransform(smoothX, [-0.5, 0.5], [20, -20]);
+  const orbYFar = useTransform(smoothY, [-0.5, 0.5], [16, -16]);
+
+  const handleHeroMouseMove = (e) => {
+    if (isMobile || reducedMotion) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const relX = e.clientX - rect.left;
-    const relY = e.clientY - rect.top;
-
-    if (portraitBoxRef.current) {
-      portraitBoxRef.current.style.setProperty('--sheen-x', `${(relX / rect.width) * 100}%`);
-      portraitBoxRef.current.style.setProperty('--sheen-y', `${(relY / rect.height) * 100}%`);
-    }
-
-    if (avatarRef.current) {
-      const rx = ((relY - rect.height / 2) / rect.height) * -8;
-      const ry = ((relX - rect.width / 2) / rect.width) * 8;
-      avatarRef.current.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-    }
+    if (!rect.width || !rect.height) return;
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
   };
 
-  const handlePortraitLeave = () => {
-    if (avatarRef.current) {
-      avatarRef.current.style.transform = '';
-    }
+  const handleHeroMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
   };
 
   /* ── GSAP ScrollTrigger — pin hero & explode orbiting skill badges into bars ── */
@@ -798,8 +794,8 @@ export default function Hero() {
 
     mm.add(
       {
-        isDesktop: '(min-width: 1025px)',
-        isCompact: '(max-width: 1024px)',
+        isDesktop: '(min-width: 1024px)',
+        isCompact: '(max-width: 1023px)',
       },
       (context) => {
         const { isDesktop } = context.conditions;
@@ -1071,7 +1067,12 @@ export default function Hero() {
   const titleSecond = titleParts.slice(Math.ceil(titleParts.length / 2)).join(' ');
 
   return (
-    <HeroSection id="hero" ref={heroRef}>
+    <HeroSection
+      id="hero"
+      ref={heroRef}
+      onMouseMove={handleHeroMouseMove}
+      onMouseLeave={handleHeroMouseLeave}
+    >
       <BgLayer>
         <GridPattern />
         <ColorOverlay className="hero-color-overlay" />
@@ -1196,89 +1197,158 @@ export default function Hero() {
         </TextColumn>
 
         <AvatarColumn ref={avatarColumnRef}>
-          <AvatarWrapper ref={avatarRef}>
-            <AvatarGlow />
-            <OrbitRing>
-              <OrbitDot $color="#10B981" $top="0" $left="50%" />
-              <OrbitDot $color="#0EA5E9" $bottom="10%" $right="0" />
-              <OrbitDot $color="#6366F1" $bottom="10%" $left="0" />
-            </OrbitRing>
+          <ShowcaseStage>
+            <AmbientSpotlight aria-hidden="true" />
 
-            {heroSkillBadges.map((badge, index) => {
-              const pseudoRandom1 = (index * 7) % 80;
-              const pseudoRandom2 = (index * 13) % 20;
-              const top = `${pseudoRandom1 + 10}%`;
-              const left = index % 2 === 0 ? `${pseudoRandom2 - 10}%` : 'auto';
-              const right = index % 2 !== 0 ? `${pseudoRandom2 - 10}%` : 'auto';
-              const delay = `${index * 0.3}s`;
-              const speed = `${4 + (index % 3)}s`;
+            {heroSkillBadges.map((badge) => {
+              const IconComponent = badge.icon;
+              const visualSide = isRTL
+                ? badge.side === 'left'
+                  ? 'right'
+                  : 'left'
+                : badge.side;
+              const parallaxX =
+                badge.depth >= 1.4 ? orbXFar : badge.depth >= 1.2 ? orbXMid : orbXNear;
+              const parallaxY =
+                badge.depth >= 1.4 ? orbYFar : badge.depth >= 1.2 ? orbYMid : orbYNear;
 
               return (
-                <div
+                <OrbAnchor
                   key={`orbit-${badge.name}`}
                   className="orbital-badge"
-                  style={{
-                    position: 'absolute',
-                    zIndex: 5,
-                    top,
-                    left: !isRTL ? left : right,
-                    right: !isRTL ? right : left,
-                    pointerEvents: 'none',
-                  }}
+                  $top={ARC_ROWS_TOP[badge.slot]}
+                  $side={visualSide}
+                  $desktopOffset={ARC_DESKTOP_OFFSETS[badge.slot]}
+                  $mobileOffset={ARC_MOBILE_OFFSETS[badge.slot]}
                 >
-                  <OrbitalBadgeCircle $speed={speed} $delay={delay}>
-                    <BadgeEmoji>{badge.emoji}</BadgeEmoji>
-                  </OrbitalBadgeCircle>
-                </div>
+                  <motion.div
+                    style={
+                      isMobile || reducedMotion
+                        ? undefined
+                        : { x: parallaxX, y: parallaxY }
+                    }
+                  >
+                    <motion.div
+                      animate={reducedMotion ? undefined : { y: [-6, 6, -6] }}
+                      transition={
+                        reducedMotion
+                          ? undefined
+                          : {
+                              duration: badge.bobDuration,
+                              delay: badge.bobDelay,
+                              repeat: Infinity,
+                              ease: 'easeInOut',
+                            }
+                      }
+                    >
+                      <OrbTrigger tabIndex={0} aria-label={badge.name}>
+                        <OrbButton
+                          $color={badge.color}
+                          whileHover={
+                            reducedMotion
+                              ? undefined
+                              : {
+                                  scale: 1.2,
+                                  borderColor: 'rgba(45, 212, 191, 0.6)',
+                                }
+                          }
+                          transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+                        >
+                          <IconComponent aria-hidden="true" />
+                        </OrbButton>
+                        <TooltipPill role="tooltip">{badge.name}</TooltipPill>
+                      </OrbTrigger>
+                    </motion.div>
+                  </motion.div>
+                </OrbAnchor>
               );
             })}
 
-            <PortraitCard
-              ref={portraitBoxRef}
-              onMouseMove={handlePortraitMove}
-              onMouseLeave={handlePortraitLeave}
+            <motion.div
+              style={
+                isMobile || reducedMotion
+                  ? {
+                      position: 'relative',
+                      zIndex: 10,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                    }
+                  : {
+                      position: 'relative',
+                      zIndex: 10,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      transformPerspective: 1000,
+                      transformStyle: 'preserve-3d',
+                      rotateX,
+                      rotateY,
+                      x: avatarParallaxX,
+                      y: avatarParallaxY,
+                    }
+              }
             >
-              <PortraitImg src={profile.avatar} alt="Raju Kumar Portrait" loading="eager" />
-              <PortraitSheen aria-hidden="true" />
-              <UniversityBadge>{t('hero.universityTag')}</UniversityBadge>
-            </PortraitCard>
+              <motion.div
+                animate={
+                  reducedMotion
+                    ? undefined
+                    : { y: [0, -8, 0], scale: [1, 1.015, 1] }
+                }
+                transition={
+                  reducedMotion
+                    ? undefined
+                    : { duration: 4.5, repeat: Infinity, ease: 'easeInOut' }
+                }
+                style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  transformStyle: 'preserve-3d',
+                }}
+              >
+                <AvatarCutoutImg
+                  src="/avatar-3d.png"
+                  alt="Raju Kumar 3D Character"
+                  loading="eager"
+                  draggable={false}
+                />
+              </motion.div>
 
-            <StampBadge aria-label="Open for Work SDE MERN Stamp">
-              <svg viewBox="0 0 100 100">
-                <defs>
-                  <path
-                    id="rkStampCircle"
-                    d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0"
-                  />
-                </defs>
-                <text
-                  fill="currentColor"
-                  fontSize="8.2"
-                  fontWeight="700"
-                  letterSpacing="1.65"
-                >
-                  <textPath href="#rkStampCircle" startOffset="0%">
-                    OPEN FOR WORK • SDE • MERN •
-                  </textPath>
-                </text>
-              </svg>
-              <span>SDE</span>
-            </StampBadge>
-          </AvatarWrapper>
+              <FloorShadow
+                aria-hidden="true"
+                animate={
+                  reducedMotion
+                    ? undefined
+                    : { scale: [1, 0.92, 1], opacity: [0.6, 0.42, 0.6] }
+                }
+                transition={
+                  reducedMotion
+                    ? undefined
+                    : { duration: 4.5, repeat: Infinity, ease: 'easeInOut' }
+                }
+              />
+            </motion.div>
+          </ShowcaseStage>
         </AvatarColumn>
 
         <SkillBarsContainer>
-          {heroSkillBadges.map((badge) => (
-            <SkillBarWrapper key={`skill-${badge.name}`} className="skill-bar-wrapper">
-              <SkillFill className="skill-fill" $color={badge.color} data-percent={badge.percent} />
-              <BadgeContent>
-                <BadgeEmoji>{badge.emoji}</BadgeEmoji> {badge.name}
-                <SkillPercent className="skill-percent" $color={badge.color}>
-                  {badge.percent}
-                </SkillPercent>
-              </BadgeContent>
-            </SkillBarWrapper>
-          ))}
+          {heroSkillBadges.map((badge) => {
+            const IconComponent = badge.icon;
+            return (
+              <SkillBarWrapper key={`skill-${badge.name}`} className="skill-bar-wrapper">
+                <SkillFill className="skill-fill" $color={badge.color} data-percent={badge.percent} />
+                <BadgeContent>
+                  <BadgeIconWrap $color={badge.color}>
+                    <IconComponent aria-hidden="true" />
+                  </BadgeIconWrap>
+                  {badge.name}
+                  <SkillPercent className="skill-percent" $color={badge.color}>
+                    {badge.percent}
+                  </SkillPercent>
+                </BadgeContent>
+              </SkillBarWrapper>
+            );
+          })}
         </SkillBarsContainer>
       </HeroContainer>
 

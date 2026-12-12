@@ -56,10 +56,11 @@ const AvatarCutoutImg = styled.img`
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
-  filter: ${({ theme }) =>
-    theme.name === 'dark'
-      ? 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.45))'
-      : 'drop-shadow(0 14px 26px rgba(15, 23, 42, 0.16))'};
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, black 42%, transparent 64%);
+  mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, black 42%, transparent 64%);
 
   @media (max-width: 1023px) {
     max-height: 480px;
@@ -306,6 +307,9 @@ export default function HeroCharacterShowcase({
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
+                background: 'transparent',
+                border: 'none',
+                boxShadow: 'none',
               }
             : {
                 position: 'relative',
@@ -313,6 +317,9 @@ export default function HeroCharacterShowcase({
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
+                background: 'transparent',
+                border: 'none',
+                boxShadow: 'none',
                 transformPerspective: 1000,
                 transformStyle: 'preserve-3d',
                 rotateX,
@@ -337,13 +344,16 @@ export default function HeroCharacterShowcase({
             display: 'flex',
             justifyContent: 'center',
             transformStyle: 'preserve-3d',
+            background: 'transparent',
+            border: 'none',
+            boxShadow: 'none',
           }}
         >
           <AvatarCutoutImg
             src="/avatar-3d.png"
             alt="Raju Kumar 3D Character"
-            width={498}
-            height={1515}
+            width={528}
+            height={420}
             loading="eager"
             decoding="async"
             draggable={false}

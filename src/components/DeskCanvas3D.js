@@ -6,25 +6,62 @@ import * as THREE from 'three';
 import { profile } from '@/data/profile';
 
 const CAMERA_TARGETS = {
-  default: { look: [0, 1.0, 0], angleOffset: 0 },
-  laptop: { look: [-1.4, 0.7, 0.5], angleOffset: -0.14 },
-  monitor: { look: [0, 1.35, -0.6], angleOffset: 0 },
-  coffee: { look: [1.3, 0.55, 0.5], angleOffset: 0.12 },
-  trophy: { look: [1.7, 0.85, -0.3], angleOffset: 0.18 },
+  laptop: { look: [-2.1, 0.7, 0.8], angleOffset: -0.18 },
+  monitor: { look: [0, 1.5, -0.8], angleOffset: 0 },
+  coffee: { look: [2.1, 0.5, 0.9], angleOffset: 0.16 },
+  trophy: { look: [2.7, 0.95, -0.5], angleOffset: 0.22 },
 };
 
 const CanvasContainer = styled.div`
-  position: absolute;
-  inset: 0;
+  position: relative;
   width: 100%;
-  height: 100%;
+  height: 52svh;
+  min-height: 300px;
   z-index: 1;
   touch-action: pan-y;
+  flex-shrink: 0;
 
-  @media (min-width: 769px) {
+  @media (min-width: 640px) {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    min-height: 0;
+  }
+
+  @media (min-width: 1025px) {
     touch-action: none;
   }
 `;
+
+function getResponsiveRig(width, height) {
+  const aspect = width / Math.max(1, height);
+  if (width < 640) {
+    return {
+      fov: 48,
+      distanceScale: 1.48,
+      deskScale: 0.76,
+      overviewLook: [0, 0.95, 0],
+      baseHeight: 11.5,
+    };
+  }
+  if (width <= 1024) {
+    return {
+      fov: aspect < 1 ? 45 : 40,
+      distanceScale: 1.15,
+      deskScale: 0.85,
+      overviewLook: [-0.4, 1.45, 0],
+      baseHeight: 10.2,
+    };
+  }
+  return {
+    fov: 35,
+    distanceScale: 1.0,
+    deskScale: 1.0,
+    // Look slightly left & up so the 3D desk sits lower-right, leaving top-left clear for editorial text
+    overviewLook: [-1.35, 1.75, 0],
+    baseHeight: 9.4,
+  };
+}
 
 export default function DeskCanvas3D({
   isMobile,
@@ -45,28 +82,25 @@ export default function DeskCanvas3D({
 
     const container = mountRef.current;
     const width = container.clientWidth;
-    const height = container.clientHeight;
+    const height = Math.max(1, container.clientHeight);
     const initialDensity = initialThemeName === 'dark' ? 0.025 : 0.012;
-    const aspect = width / Math.max(1, height);
-    const initialFov = aspect < 0.85 ? 50 : aspect < 1.1 ? 42 : 35;
+    const aspect = width / height;
 
-    const camera = new THREE.PerspectiveCamera(initialFov, aspect, 0.1, 100);
+    let rig = getResponsiveRig(width, height);
+    let baseRadius = Math.sqrt(12 * 12 + 15 * 15) * rig.distanceScale;
+    const baseAngle = Math.atan2(12, 15);
+
+    const camera = new THREE.PerspectiveCamera(rig.fov, aspect, 0.1, 100);
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(initialBgColor, initialDensity);
 
-    const distanceScale = aspect < 0.85 ? 1.25 : 1;
-    const baseRadius = Math.sqrt(12 * 12 + 15 * 15) * distanceScale;
-    const baseAngle = Math.atan2(12, 15);
-    const baseHeight = 10 * distanceScale;
-
-    camera.position.set(12 * distanceScale, baseHeight, 15 * distanceScale);
-    const currentLookAt = new THREE.Vector3(0, 1, 0);
-    const targetLookAt = new THREE.Vector3(0, 1, 0);
+    camera.position.set(12 * rig.distanceScale, rig.baseHeight, 15 * rig.distanceScale);
+    const currentLookAt = new THREE.Vector3(...rig.overviewLook);
+    const targetLookAt = new THREE.Vector3(...rig.overviewLook);
     camera.lookAt(currentLookAt);
 
     const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, alpha: true });
     renderer.setSize(width, height);
-    // Cap DPR at 1.5 so high-DPI screens avoid excess GPU overdraw
     renderer.setPixelRatio(isMobile ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.shadowMap.enabled = !isMobile;
     if (!isMobile) {
@@ -74,10 +108,10 @@ export default function DeskCanvas3D({
     }
     container.appendChild(renderer.domElement);
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
     scene.add(ambientLight);
 
-    const dirLight = new THREE.DirectionalLight(0xfff0dd, 1.2);
+    const dirLight = new THREE.DirectionalLight(0xfff4e6, 1.25);
     dirLight.position.set(5, 12, 8);
     if (!isMobile) {
       dirLight.castShadow = true;
@@ -93,17 +127,18 @@ export default function DeskCanvas3D({
     }
     scene.add(dirLight);
 
-    const fillLight = new THREE.DirectionalLight(0xcceeff, 0.4);
+    const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.45);
     fillLight.position.set(-5, 5, -5);
     scene.add(fillLight);
 
-    const monitorLight = new THREE.PointLight(0x10b981, 1.4, 8);
-    monitorLight.position.set(0, 3, 1);
+    const monitorLight = new THREE.PointLight(0x10b981, 1.2, 8);
+    monitorLight.position.set(0, 3, 1.2);
     scene.add(monitorLight);
 
     const interactables = [];
     const textureLoader = new THREE.TextureLoader();
-    const photoTexture = textureLoader.load(profile.avatar, () => {
+    const photoTexture = textureLoader.load(profile.avatar, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
       renderer.render(scene, camera);
     });
 
@@ -113,7 +148,11 @@ export default function DeskCanvas3D({
       darkSilver: new THREE.MeshStandardMaterial({ color: 0x808080, metalness: 0.6, roughness: 0.5 }),
       dark: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.7 }),
       screen: new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.2 }),
-      photoScreen: new THREE.MeshStandardMaterial({ map: photoTexture, roughness: 0.25, emissive: 0x111111 }),
+      photoScreen: new THREE.MeshStandardMaterial({
+        map: photoTexture,
+        roughness: 0.3,
+        emissive: 0x181818,
+      }),
       white: new THREE.MeshStandardMaterial({ color: 0xf3f4f6, roughness: 0.2 }),
       coffee: new THREE.MeshStandardMaterial({ color: 0x3b2818, roughness: 0.1 }),
       gold: new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 0.8, roughness: 0.2 }),
@@ -152,6 +191,11 @@ export default function DeskCanvas3D({
       dirLight,
     };
 
+    // Root desk group allows clean responsive scaling across mobile, tablet, and desktop
+    const deskRoot = new THREE.Group();
+    deskRoot.scale.setScalar(rig.deskScale);
+    scene.add(deskRoot);
+
     const deskGroup = new THREE.Group();
     const top = createMesh(new THREE.BoxGeometry(14, 0.4, 7), mats.wood);
     top.position.y = -0.2;
@@ -168,7 +212,7 @@ export default function DeskCanvas3D({
       deskGroup.add(leg);
     });
     deskGroup.add(top);
-    scene.add(deskGroup);
+    deskRoot.add(deskGroup);
 
     const laptop = new THREE.Group();
     const lBase = createMesh(new THREE.BoxGeometry(2.6, 0.1, 1.8), mats.silver);
@@ -184,8 +228,8 @@ export default function DeskCanvas3D({
     laptop.add(lBase, lKeyboard, lScreen, lDisplay);
     laptop.position.set(-3.5, 0, 1.5);
     laptop.rotation.y = Math.PI / 6;
-    laptop.userData = { id: 'laptop', originalY: 0, hoverScale: 1.06 };
-    scene.add(laptop);
+    laptop.userData = { id: 'laptop', originalY: 0, hoverScale: 1.07 };
+    deskRoot.add(laptop);
     interactables.push(laptop);
 
     const monitor = new THREE.Group();
@@ -202,8 +246,8 @@ export default function DeskCanvas3D({
     mDisplay.userData.isGlow = true;
     monitor.add(mBase, mNeck, mBody, mDisplay);
     monitor.position.set(0, 0, -1.5);
-    monitor.userData = { id: 'monitor', originalY: 0, hoverScale: 1.03 };
-    scene.add(monitor);
+    monitor.userData = { id: 'monitor', originalY: 0, hoverScale: 1.04 };
+    deskRoot.add(monitor);
     interactables.push(monitor);
 
     const coffee = new THREE.Group();
@@ -217,8 +261,8 @@ export default function DeskCanvas3D({
     coffee.add(cCup, cHandle, cLiquid);
     coffee.position.set(3.5, 0, 1.5);
     coffee.rotation.y = -Math.PI / 4;
-    coffee.userData = { id: 'coffee', originalY: 0, hoverScale: 1.1 };
-    scene.add(coffee);
+    coffee.userData = { id: 'coffee', originalY: 0, hoverScale: 1.12 };
+    deskRoot.add(coffee);
     interactables.push(coffee);
 
     const trophy = new THREE.Group();
@@ -234,8 +278,8 @@ export default function DeskCanvas3D({
     tHandleR.position.set(0.4, 1.4, 0);
     trophy.add(tBase, tStem, tCup, tHandleL, tHandleR);
     trophy.position.set(4.5, 0, -1.0);
-    trophy.userData = { id: 'trophy', originalY: 0, hoverScale: 1.1 };
-    scene.add(trophy);
+    trophy.userData = { id: 'trophy', originalY: 0, hoverScale: 1.12 };
+    deskRoot.add(trophy);
     interactables.push(trophy);
 
     const plant = new THREE.Group();
@@ -252,7 +296,7 @@ export default function DeskCanvas3D({
     }
     plant.add(pPot);
     plant.position.set(-5, 0, -1.5);
-    scene.add(plant);
+    deskRoot.add(plant);
 
     renderer.render(scene, camera);
     onReady?.();
@@ -261,22 +305,42 @@ export default function DeskCanvas3D({
     const pointer = new THREE.Vector2();
     let hoveredGroup = null;
 
-    function checkIntersections() {
+    function getHitObject() {
       raycaster.setFromCamera(pointer, camera);
       const intersects = raycaster.intersectObjects(interactables, true);
+      if (intersects.length === 0) return null;
+      let object = intersects[0].object;
+      while (object && !object.userData.id) {
+        object = object.parent;
+      }
+      return object || null;
+    }
 
-      if (intersects.length > 0) {
-        let object = intersects[0].object;
-        while (object && !object.userData.id) {
-          object = object.parent;
-        }
+    function updatePointerFromEvent(event) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      let clientX = event.clientX;
+      let clientY = event.clientY;
+      if (event.touches && event.touches.length > 0) {
+        clientX = event.touches[0].clientX;
+        clientY = event.touches[0].clientY;
+      }
+      if (clientX === undefined || clientY === undefined) return;
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    }
 
-        if (object && hoveredGroup !== object) {
-          hoveredGroup = object;
-          document.body.style.cursor = 'pointer';
-          onSelectItem(hoveredGroup.userData.id, 'hover');
+    function onPointerMove(event) {
+      if (event.pointerType === 'touch') return;
+      updatePointerFromEvent(event);
+      const hit = getHitObject();
+
+      if (hit && hoveredGroup !== hit) {
+        hoveredGroup = hit;
+        document.body.style.cursor = 'pointer';
+        if (selectionSourceRef.current !== 'click') {
+          onSelectItem(hit.userData.id, 'hover');
         }
-      } else if (hoveredGroup) {
+      } else if (!hit && hoveredGroup) {
         hoveredGroup = null;
         document.body.style.cursor = 'default';
         if (selectionSourceRef.current === 'hover') {
@@ -285,21 +349,20 @@ export default function DeskCanvas3D({
       }
     }
 
-    function onPointerMove(event) {
-      const rect = renderer.domElement.getBoundingClientRect();
-      let clientX = event.clientX;
-      let clientY = event.clientY;
-      if (event.touches && event.touches.length > 0) {
-        clientX = event.touches[0].clientX;
-        clientY = event.touches[0].clientY;
+    function onCanvasClick(event) {
+      updatePointerFromEvent(event);
+      const hit = getHitObject();
+      if (hit) {
+        hoveredGroup = hit;
+        onSelectItem(hit.userData.id, 'click');
+      } else if (activeKeyRef.current !== 'default') {
+        hoveredGroup = null;
+        onSelectItem('default', 'hover');
       }
-      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-      checkIntersections();
     }
 
     container.addEventListener('pointermove', onPointerMove);
-    container.addEventListener('touchstart', onPointerMove, { passive: true });
+    container.addEventListener('click', onCanvasClick);
 
     const clock = new THREE.Clock();
     let animationFrameId = null;
@@ -317,19 +380,18 @@ export default function DeskCanvas3D({
       const delta = Math.min(clock.getDelta(), 0.05);
       const time = clock.getElapsedTime();
       const objLerp = 1 - Math.exp(-14 * delta);
-      const camLerp = 1 - Math.exp(-11 * delta);
+      const camLerp = 1 - Math.exp(-10 * delta);
 
-      const focusedId = hoveredGroup
-        ? hoveredGroup.userData.id
-        : activeKeyRef.current !== 'default'
+      const focusedId =
+        activeKeyRef.current !== 'default'
           ? activeKeyRef.current
-          : null;
+          : hoveredGroup?.userData?.id || null;
 
       interactables.forEach((group) => {
         const isFocused = group.userData.id === focusedId;
         const targetScale = isFocused ? group.userData.hoverScale : 1.0;
         const floatOffset = reducedMotion ? 0 : Math.sin(time * 2 + group.position.x) * 0.05;
-        const targetY = group.userData.originalY + (isFocused ? 0.3 : 0) + floatOffset;
+        const targetY = group.userData.originalY + (isFocused ? 0.28 : 0) + floatOffset;
 
         group.position.y += (targetY - group.position.y) * objLerp;
         group.scale.x += (targetScale - group.scale.x) * objLerp;
@@ -348,15 +410,27 @@ export default function DeskCanvas3D({
         });
       });
 
-      const preset = CAMERA_TARGETS[activeKeyRef.current] || CAMERA_TARGETS.default;
-      targetLookAt.set(...preset.look);
+      const focusedTarget = CAMERA_TARGETS[activeKeyRef.current];
+      if (focusedTarget) {
+        const s = rig.deskScale;
+        targetLookAt.set(
+          focusedTarget.look[0] * s,
+          focusedTarget.look[1] * s,
+          focusedTarget.look[2] * s
+        );
+      } else {
+        targetLookAt.set(...rig.overviewLook);
+      }
       currentLookAt.lerp(targetLookAt, camLerp);
 
       if (!reducedMotion) {
-        const targetAngle = baseAngle + pointer.x * 0.45 + preset.angleOffset;
-        const targetHeight = baseHeight - pointer.y * 2.5;
-        const targetX = Math.sin(targetAngle) * baseRadius;
-        const targetZ = Math.cos(targetAngle) * baseRadius;
+        const angleOffset = focusedTarget ? focusedTarget.angleOffset : 0;
+        const targetAngle = baseAngle + pointer.x * 0.35 + angleOffset;
+        const targetHeight = rig.baseHeight - pointer.y * 2.0;
+        const focusZoom = focusedTarget ? 0.88 : 1.0;
+        const r = baseRadius * focusZoom;
+        const targetX = Math.sin(targetAngle) * r;
+        const targetZ = Math.cos(targetAngle) * r;
         camera.position.x += (targetX - camera.position.x) * camLerp;
         camera.position.y += (targetHeight - camera.position.y) * camLerp;
         camera.position.z += (targetZ - camera.position.z) * camLerp;
@@ -369,13 +443,14 @@ export default function DeskCanvas3D({
     const handleResize = () => {
       const w = container.clientWidth;
       const h = Math.max(1, container.clientHeight);
-      const nextAspect = w / h;
-      camera.fov = nextAspect < 0.85 ? 50 : nextAspect < 1.1 ? 42 : 35;
-      camera.aspect = nextAspect;
+      rig = getResponsiveRig(w, h);
+      baseRadius = Math.sqrt(12 * 12 + 15 * 15) * rig.distanceScale;
+      deskRoot.scale.setScalar(rig.deskScale);
+      camera.fov = rig.fov;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       renderer.setPixelRatio(isMobile ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.5));
-      checkIntersections();
       if (!isVisible) renderer.render(scene, camera);
     };
 
@@ -402,7 +477,7 @@ export default function DeskCanvas3D({
       visibilityObserver.disconnect();
       window.removeEventListener('resize', handleResize);
       container.removeEventListener('pointermove', onPointerMove);
-      container.removeEventListener('touchstart', onPointerMove);
+      container.removeEventListener('click', onCanvasClick);
 
       scene.traverse((object) => {
         if (object.isMesh) {
@@ -438,10 +513,10 @@ export default function DeskCanvas3D({
       scene.fog.density = targetDensity;
     }
     if (ambientLight) {
-      ambientLight.intensity = themeContext.name === 'dark' ? 0.65 : 0.85;
+      ambientLight.intensity = themeContext.name === 'dark' ? 0.7 : 0.88;
     }
     if (dirLight) {
-      dirLight.intensity = themeContext.name === 'dark' ? 1.2 : 0.9;
+      dirLight.intensity = themeContext.name === 'dark' ? 1.25 : 0.95;
     }
     if (floorMaterial) {
       floorMaterial.color.copy(bgColor);
